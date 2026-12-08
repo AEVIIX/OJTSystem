@@ -1,0 +1,825 @@
+/* ===== CHANGE COLORS HERE (applies to the whole page) ===== */
+:root {
+  --font: "Poppins", "Segoe UI", Arial, sans-serif;   /* page font */
+  --bg: #f6f4f2;            /* soft light background */
+  --surface: #ffffff;       /* clean white card surface */
+  --maroon: #800000;        /* primary maroon accent */
+  --maroon-dark: #5f0000;   /* hover accent */
+  --gold: #f2b705;          /* ZPPSU gold highlight */
+  --mine: #f2b705;          /* selected / focus highlight */
+  --white: #ffffff;         /* text on maroon / light buttons */
+  --black: #181818;         /* main dark text */
+  --muted: #555555;         /* secondary text */
+  --border: #dfd8d2;        /* subtle card/input border */
+  --nav-bg: #fff3d6;        /* soft cream highlight */
+  --field: #ffffff;         /* input background */
+  --disabled: #e9e5e0;      /* disabled / readonly field */
+  --disabled-text: #666666; /* text on disabled elements */
+  --error: #b00020;         /* form error text */
+  --error-text: #a4001d;    /* error message color */
+  --ok-text: #157347;       /* saved / success message color */
+  --overlay: rgba(0, 0, 0, 0.55); /* dark backdrop behind modal */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--black);
+  line-height: 1.5;
+  padding: 20px 18px 120px;   /* bottom space for the fixed nav */
+}
+
+/* ---------- Welcome header ---------- */
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 1150px;
+  margin: 0 auto 24px;
+  padding: 14px 24px;
+  background: var(--surface);
+  color: var(--black);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--maroon);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--nav-bg);
+  border: 2px solid var(--gold);
+}
+
+.welcome-text {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ---------- Company grid ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--black);
+  border-radius: 14px;
+  padding: 16px 14px;
+  font-size: 0.85rem;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--maroon);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.card.mine {
+  border-color: var(--mine);
+  border-top-color: var(--mine);
+  box-shadow: 0 6px 18px rgba(242, 183, 5, 0.18);
+}
+
+.card h3,
+.card .details {
+  text-align: center;
+}
+
+.card h3 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--maroon);
+}
+
+.card .details {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.card .slot-title {
+  margin-top: 8px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.slots {
+  text-align: left;
+  margin: 4px 0 12px 20px;
+  min-height: 2.6em;
+}
+
+.slots li {
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.slots small {
+  display: block;
+  opacity: 0.8;
+  font-size: 0.72rem;
+  word-break: break-all;
+}
+
+.select-btn {
+  margin-top: auto;
+  background: var(--maroon);
+  border: none;
+  color: var(--white);
+  font: 600 0.9rem var(--font);
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.select-btn:hover:not(:disabled) {
+  background: var(--maroon-dark);
+}
+
+.select-btn:disabled {
+  background: var(--disabled);
+  color: var(--disabled-text);
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--mine);
+  outline-offset: 2px;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 10px;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+/* ---------- Bottom nav ---------- */
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(540px, calc(100% - 28px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.bottom-nav a {
+  color: var(--black);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.bottom-nav a:hover {
+  color: var(--maroon);
+  text-decoration: underline;
+}
+
+/* ---------- Pop-up form ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--overlay);
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 420px;
+  max-height: 100%;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--black);
+  border: 1px solid var(--border);
+  border-top: 5px solid var(--maroon);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
+  animation: pop 0.22s ease;
+}
+
+.modal-box h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  color: var(--maroon);
+}
+
+.modal-company {
+  text-align: center;
+  margin: 4px 0 18px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.modal-box label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.modal-box input,
+.modal-box textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 10px 12px;
+  background: var(--field);
+  color: var(--black);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: 0.9rem var(--font);
+}
+
+.modal-box input {
+  height: 40px;
+  padding: 0 12px;
+}
+
+.modal-box textarea {
+  resize: vertical;
+}
+
+.form-msg {
+  min-height: 1.3em;
+  margin-bottom: 8px;
+  padding: 0 4px;
+  font-size: 0.82rem;
+  color: var(--error-text);
+  font-weight: 600;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.modal-actions button {
+  min-width: 120px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--maroon);
+  color: var(--white);
+  font: 600 0.88rem var(--font);
+  cursor: pointer;
+}
+
+.modal-actions button:hover {
+  background: var(--maroon-dark);
+}
+
+@keyframes pop {
+  from { transform: scale(0.95); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-box { animation: none; }
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1000px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---------- Mobile / Cellphone ---------- */
+@media (max-width: 650px) {
+  body { padding: 12px 12px 104px; }
+
+  .welcome { padding: 12px 16px; gap: 12px; }
+  .avatar { width: 52px; height: 52px; }
+  .welcome-text { font-size: 1rem; }
+
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
+  .bottom-nav { padding: 12px 18px; }
+}
+
+/* ================= Coordinator / Admin toolbar & cards ================= */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 1120px;
+  margin: 0 auto 18px;
+}
+
+.toolbar h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.add-btn {
+  background: var(--maroon);
+  color: var(--white);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font: 600 0.9rem var(--font);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.add-btn:hover {
+  background: var(--maroon-dark);
+}
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.action-btn {
+  flex: 1;
+  background: var(--maroon);
+  color: var(--white);
+  border: none;
+  border-radius: 6px;
+  padding: 7px 6px;
+  font: 600 0.8rem var(--font);
+  cursor: pointer;
+}
+
+.action-btn:hover {
+  background: var(--maroon-dark);
+}
+
+.action-btn.delete {
+  background: var(--surface);
+  color: var(--error);
+  border: 1px solid var(--error);
+}
+
+.action-btn.delete:hover {
+  background: #fff5f6;
+}
+
+@media (max-width: 650px) {
+  .toolbar h1 { font-size: 1.1rem; }
+  .add-btn { padding: 9px 14px; font-size: 0.85rem; }
+}
+
+/* ================= Settings page ================= */
+.settings-page {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.settings-page h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--black);
+  margin-bottom: 18px;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  color: var(--black);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--maroon);
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.panel h2 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--black);
+  margin-bottom: 14px;
+}
+
+.panel label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--black);
+}
+
+.panel input {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin-top: 5px;
+  padding: 0 12px;
+  background: var(--field);
+  color: var(--black);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: 0.9rem var(--font);
+  transition: border-color 0.2s;
+}
+
+.panel input:focus {
+  border-color: var(--maroon);
+}
+
+.panel input[hidden] {
+  display: none;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+
+.panel .info {
+  margin: 4px 0 12px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.panel .hint {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.panel .mt {
+  margin-top: 12px;
+}
+
+.msg {
+  min-height: 1.3em;
+  margin: 6px 0 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--error-text);
+}
+
+.msg.ok {
+  color: var(--ok-text);
+}
+
+.btn-main {
+  padding: 9px 18px;
+  background: var(--maroon);
+  color: var(--white);
+  border: none;
+  border-radius: 8px;
+  font: 600 0.88rem var(--font);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn-main:hover {
+  background: var(--maroon-dark);
+}
+
+.btn-main:active {
+  transform: scale(0.99);
+}
+
+.status-box {
+  padding: 12px 14px;
+  background: #faf8f6;
+  border: 1px dashed #c9bfb6;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--black);
+}
+
+/* on/off switch (coordinator / admin) */
+.toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 28px;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  border: none;
+  cursor: pointer;
+}
+
+.switch .slider {
+  position: absolute;
+  inset: 0;
+  background: var(--disabled);
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+
+.switch .slider::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background: var(--white);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+
+.switch input:checked + .slider {
+  background: var(--maroon);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(24px);
+}
+
+.switch input:focus-visible + .slider {
+  outline: 3px solid var(--mine);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .settings-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 650px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .panel { padding: 16px; }
+}
+
+/* ================= Settings drop-up + profile pop-up ================= */
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--black);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-link:hover {
+  color: var(--maroon);
+  text-decoration: underline;
+}
+
+.nav-link svg,
+.dropup svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Drop-up menu ---------- */
+.settings-wrap {
+  position: relative;
+}
+
+.dropup {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 20px);
+  z-index: 20;
+  min-width: 200px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  animation: dropUp 0.2s ease;
+}
+
+.dropup[hidden] {
+  display: none;
+}
+
+.dropup button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  font: 500 0.92rem var(--font);
+  color: var(--black);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropup button:hover {
+  background: var(--nav-bg);
+}
+
+@keyframes dropUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropup { animation: none; }
+}
+
+/* ---------- Profile pop-up ---------- */
+.modal-box input[hidden] {
+  display: none;
+}
+
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.avatar.big {
+  width: 72px;
+  height: 72px;
+}
+
+.photo-btn {
+  padding: 8px 14px;
+  background: var(--surface);
+  color: var(--black);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: 600 0.82rem var(--font);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.photo-btn:hover {
+  background: var(--nav-bg);
+  border-color: var(--maroon);
+}
+
+.profile-info {
+  margin-bottom: 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ================= Profile fields (pop-up + settings page) ================= */
+.modal-box.profile-box {
+  max-width: 560px;
+}
+
+.modal-box .form-grid,
+.panel .form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+
+.form-grid .wide {
+  grid-column: 1 / -1;
+}
+
+.panel.wide-panel {
+  grid-column: 1 / -1;
+}
+
+.modal-box select,
+.panel select {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin-top: 5px;
+  padding: 0 10px;
+  background: var(--field);
+  color: var(--black);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: 0.9rem var(--font);
+}
+
+@media (max-width: 650px) {
+  .modal-box .form-grid,
+  .panel .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================= Account Settings: no bottom bar, back link instead ================= */
+.no-nav {
+  padding-bottom: 32px;
+}
+
+.no-nav .bottom-nav {
+  display: none;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 8px 16px;
+  background: var(--surface);
+  color: var(--black);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--maroon);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: background 0.2s, transform 0.2s, border-color 0.2s;
+}
+
+.back-link:hover {
+  background: var(--nav-bg);
+  border-color: var(--maroon);
+  transform: translateX(-3px);
+}
+
+.back-link:focus-visible {
+  outline: 3px solid var(--mine);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-link { transition: none; }
+}
+
+/* fields that come from the school records */
+.panel input[readonly],
+.panel select[disabled] {
+  background: var(--disabled);
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+.panel label small {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+}

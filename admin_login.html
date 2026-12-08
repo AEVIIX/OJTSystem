@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Sign In | ZPPSU OJT System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin_login.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <span class="navbar-title">SYSTEM</span>
+    <a href="index.html" class="navbar-back">BACK</a>
+  </header>
+
+  <main class="login-panel">
+
+    <section class="login-brand">
+      <img src="img/logo.png" alt="ZPPSU On-the-Job Training logo">
+      <p>Web-Based OJT Company Selection and Placement Management System for Students of ZPPSU</p>
+    </section>
+
+    <section class="login-form">
+      <h2>Admin<br>SIGN IN</h2>
+
+      <form action="#" method="post">
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="7" r="5"/>
+            <path d="M2 23c0-6 4-9 10-9s10 3 10 9z"/>
+          </svg>
+          <input type="text" name="username" placeholder="USERNAME" required autocomplete="username">
+        </div>
+
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 10V7a6 6 0 0 1 12 0v3h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zm3 0h6V7a3 3 0 0 0-6 0z"/>
+          </svg>
+
+          <input type="password" name="password" id="password" placeholder="PASSWORD" required autocomplete="current-password">
+
+          <button type="button" class="toggle" id="togglePassword" aria-label="Show or hide password">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <p class="form-msg" id="loginMsg" role="alert"></p>
+
+        <button type="submit" class="btn-login">LOGIN</button>
+      </form>
+    </section>
+
+  </main>
+
+  <script src="js/auth.js"></script>
+
+  <script>
+    const form = document.querySelector('.login-form form');
+    const loginMsg = document.getElementById('loginMsg');
+    const loginButton = document.querySelector('.btn-login');
+    const pw = document.getElementById('password');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const username = form.elements['username'].value.trim();
+      const password = form.elements['password'].value;
+
+      loginMsg.textContent = '';
+      loginButton.disabled = true;
+      loginButton.textContent = 'PLEASE WAIT...';
+
+      try {
+        const response = await fetch('http://localhost:3000/api/admin/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          loginMsg.textContent = data.message || 'Username or password is incorrect.';
+          return;
+        }
+
+        if (!data.token || !data.admin) {
+          loginMsg.textContent = 'Login response is incomplete. Please contact the system administrator.';
+          return;
+        }
+
+        const admin = data.admin;
+
+        sessionStorage.setItem('ojt_admin_token', data.token);
+
+        setSession({
+          role: 'admin',
+          id: admin.id,
+          name: admin.name,
+          username: admin.username,
+          token: data.token
+        });
+
+        window.location.href = 'admin_dash.html';
+
+      } catch (error) {
+        console.error('ADMIN LOGIN ERROR:', error);
+        loginMsg.textContent = 'Cannot connect to the server. Please try again.';
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = 'LOGIN';
+      }
+    });
+
+    document.getElementById('togglePassword').addEventListener('click', () => {
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    });
+  </script>
+
+</body>
+</html>

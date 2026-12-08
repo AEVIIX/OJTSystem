@@ -1,0 +1,547 @@
+:root {
+  --font: 'Poppins', sans-serif;
+  --maroon: #800000;
+  --maroon-dark: #650000;
+  --maroon-darker: #4d0000;
+  --white: #ffffff;
+  --black: #000000;
+  --field: #ececec;
+  --field-focus: #ffffff;
+  --placeholder: #333333;
+  --text-dark: #222222;
+  --text-muted: #666666;
+  --focus: #f2b705;
+  --focus-ring: rgba(242, 183, 5, 0.38);
+  --error-text: #ffd0d0;
+  --overlay-bg: rgba(0, 0, 0, 0.65);
+  --card-shadow: 0 20px 46px rgba(80, 0, 0, 0.25);
+  --success-bg: #e6f8ed;
+  --success-text: #159447;
+  --code-box-bg: #fff7f7;
+  --code-list-bg: #f7f9fc;
+  --code-list-border: #e5eaf1;
+  --code-heading: #64748b;
+  --code-span: #475569;
+  --code-strong: #1e293b;
+  --available-text: #15803d;
+  --assigned-text: #dc2626;
+  --disabled-option: #999999;
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--font);
+}
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--white);
+  display: flex;
+  padding: 0;
+}
+
+/* ---------- Full-Bleed Curved Maroon Container (Laptop/Desktop) ---------- */
+.signup-container {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  will-change: transform;
+  animation: slideInFromRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.signup-card {
+  width: 100%;
+  min-height: 100vh;
+  background: linear-gradient(145deg, var(--maroon) 0%, var(--maroon-darker) 100%);
+  color: var(--white);
+  padding: 44px 56px 44px 72px;
+  border-radius: 320px 0 0 320px;
+  box-shadow: var(--card-shadow);
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  align-items: center;
+  gap: 54px;
+}
+
+/* ---------- Left: Form & Link ---------- */
+.form-side {
+  width: 100%;
+  max-width: 760px;
+  justify-self: center;
+  padding-left: 36px;
+}
+
+#signupForm {
+  width: 100%;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.form-group {
+  min-width: 0;
+}
+
+.form-group label {
+  display: block;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  letter-spacing: 0.2px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 2px solid var(--black);
+  border-radius: 10px;
+  outline: none;
+  background: var(--field);
+  color: var(--black);
+  font-size: 13.5px;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input::placeholder {
+  color: var(--placeholder);
+  font-size: 12.5px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--focus);
+  background: var(--field-focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.password-wrapper {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 64px;
+}
+
+.password-wrapper button {
+  position: absolute;
+  right: 12px;
+  border: none;
+  background: none;
+  color: var(--maroon);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.password-wrapper button:focus-visible {
+  outline: 2px solid var(--focus);
+  border-radius: 4px;
+}
+
+.password-hint {
+  display: block;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 11px;
+  margin-top: -4px;
+  margin-bottom: 14px;
+}
+
+.signup-button {
+  width: 100%;
+  height: 48px;
+  background: var(--white);
+  border: 2px solid var(--black);
+  border-radius: 10px;
+  color: var(--black);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.signup-button:hover:not(:disabled) {
+  background: var(--focus);
+  transform: translateY(-1px);
+}
+
+.signup-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.signup-button:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.signup-message {
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 18px;
+  margin-bottom: 8px;
+  text-align: center;
+  color: var(--error-text);
+}
+
+.login-link {
+  text-align: center;
+  margin-top: 16px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 12.5px;
+}
+
+.login-link a {
+  color: var(--focus);
+  font-weight: 700;
+  text-decoration: none;
+  margin-left: 4px;
+}
+
+.login-link a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Right: Logo & Title (walang background box) ---------- */
+.logo-area {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.logo img {
+  width: 100%;
+  max-width: 225px;
+  height: auto;
+  object-fit: contain;
+}
+
+.logo-area h1 {
+  color: var(--white);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.logo-area p {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13.5px;
+  max-width: 290px;
+  line-height: 1.5;
+}
+
+/* ---------- Slide Animations ---------- */
+@keyframes slideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+body.slide-right .signup-container,
+body.leaving .signup-container {
+  animation: slideOutRight 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signup-container,
+  body.slide-right .signup-container,
+  body.leaving .signup-container {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signup-container,
+  body.slide-left .signup-container,
+  body.leaving .signup-container {
+    animation: none;
+  }
+}
+
+/* ---------- SUCCESS POPUP ---------- */
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-bg);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 9999;
+}
+
+.popup-overlay.active {
+  display: flex;
+}
+
+.popup-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--white);
+  color: var(--text-dark);
+  border-radius: 18px;
+  padding: 35px 28px;
+  text-align: center;
+  animation: popupAppear 0.25s ease;
+}
+
+@keyframes popupAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.success-icon {
+  width: 65px;
+  height: 65px;
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 35px;
+  font-weight: 700;
+  margin: 0 auto 18px;
+}
+
+.popup-card h2 {
+  color: var(--maroon-dark);
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+
+.popup-card > p {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.course-code-box {
+  background: var(--code-box-bg);
+  border: 1px dashed var(--maroon);
+  border-radius: 12px;
+  padding: 18px;
+  margin: 23px 0 15px;
+}
+
+.course-code-box span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.course-code-box strong {
+  display: block;
+  color: var(--maroon);
+  font-size: 27px;
+  letter-spacing: 3px;
+  overflow-wrap: anywhere;
+}
+
+.course-code-list {
+  margin-top: 12px;
+  padding: 14px;
+  background: var(--code-list-bg);
+  border: 1px solid var(--code-list-border);
+  border-radius: 10px;
+}
+
+.course-code-heading {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--code-heading);
+  margin: 0 0 10px;
+}
+
+.course-code-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--code-list-border);
+}
+
+.course-code-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.course-code-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.course-code-details span {
+  font-size: 12px;
+  color: var(--code-span);
+}
+
+.course-code-details strong {
+  font-size: 13px;
+  color: var(--code-strong);
+  letter-spacing: 0.5px;
+}
+
+.course-status {
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.course-status.available {
+  color: var(--available-text);
+}
+
+.course-status.assigned {
+  color: var(--assigned-text);
+}
+
+#course option:disabled {
+  color: var(--disabled-option);
+}
+
+.popup-card .popup-note {
+  font-size: 11px;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.popup-card button {
+  width: 100%;
+  height: 48px;
+  background: var(--maroon);
+  color: var(--white);
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.popup-card button:hover {
+  background: var(--maroon-darker);
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 960px) {
+  .signup-card {
+    min-height: 100vh;
+    grid-template-columns: 1fr;
+    border-radius: 80px 0 0 0;
+    padding: 32px 26px;
+    gap: 24px;
+  }
+
+  .form-side {
+    order: 2;
+    max-width: 100%;
+    padding-left: 0;
+  }
+
+  .logo-area {
+    order: 1;
+    padding: 0;
+  }
+
+  .logo img {
+    max-width: 130px;
+  }
+}
+
+/* ---------- Phone / Mobile ---------- */
+@media (max-width: 600px) {
+  body {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .signup-card {
+    padding: 24px 16px;
+    border-radius: 40px 0 0 0;
+    gap: 18px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .form-group input,
+  .form-group select {
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .logo img {
+    max-width: 105px;
+  }
+
+  .logo-area h1 {
+    font-size: 20px;
+  }
+
+  .logo-area p {
+    font-size: 12.5px;
+  }
+
+  .signup-button {
+    height: 46px;
+  }
+
+  .popup-card {
+    padding: 28px 20px;
+  }
+}

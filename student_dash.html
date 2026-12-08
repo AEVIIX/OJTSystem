@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard | ZPPSU OJT System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/student_dash.css">
+</head>
+<body>
+
+  <header class="welcome">
+    <div class="avatar" role="img" aria-label="Profile photo"></div>
+    <p class="welcome-text">Welcome<br><span id="userName">User FullName</span></p>
+    <div class="course-tag" id="courseTag" hidden><small>Course</small><strong id="courseName"></strong></div>
+  </header>
+
+  <main>
+    <div class="company-search-row">
+      <input type="search" class="company-search" id="companySearch" placeholder="Search company or location" aria-label="Search company or location">
+    </div>
+
+    <section class="grid" id="companyGrid" aria-label="Companies" style="display: grid;"></section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="student_dash.html">Dashboard</a>
+    <a href="student_request.html">Request</a>
+    <a href="#settings">Settings</a>
+  </nav>
+
+  <!-- Pop-up form -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">Select Company</h2>
+      <p class="modal-company" id="modalCompany"></p>
+
+      <form id="selectForm" autocomplete="off">
+        <label>Full Name
+          <input type="text" name="name" placeholder="Juan Dela Cruz" required>
+        </label>
+        <label>Course
+          <input type="text" name="course" placeholder="BSIT" required>
+        </label>
+        <label>Section
+          <input type="text" name="section" placeholder="3A" required>
+        </label>
+        <label>Contact Number
+          <input type="tel" name="contact" placeholder="09123456789" required
+                 pattern="(09|\+639)[0-9]{9}" title="Example: 09123456789">
+        </label>
+
+        <p class="form-msg" id="formMsg" role="alert"></p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn-confirm">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+  (function () {
+    const COMPANIES_KEY = 'ojt_companies';
+    const KEY = 'ojt_selections';
+    const MINE_KEY = 'ojt_my_entry';
+    const API_BASE =
+      (typeof getApiBase === 'function' && getApiBase()) ||
+      window.OJT_API_BASE ||
+      window.API_BASE ||
+      'http://localhost:3000';
+
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw == null ? fallback : JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    }
+
+    function loadLocalCompanies() {
+      const c = readJSON(COMPANIES_KEY, []);
+      return Array.isArray(c) ? c : [];
+    }
+
+    function saveLocalCompanies(list) {
+      try {
+        localStorage.setItem(COMPANIES_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function loadLocalSelections() {
+      const s = readJSON(KEY, {});
+      return s && typeof s === 'object' ? s : {};
+    }
+
+    function saveLocalSelections(data) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(data));
+      } catch {}
+    }
+
+    const normId = c => String((c && (c._id || c.id)) || '');
+    const normCourse = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+    function getSessionSafe() {
+      try { return typeof getSession === 'function' ? getSession() : null; } catch { return null; }
+    }
+
+    function getAccountSafe() {
+      try { return typeof getAccount === 'function' ? getAccount() : null; } catch { return null; }
+    }
+
+    function myCourse() {
+      const acc = getAccountSafe();
+      if (acc && acc.course) return acc.course;
+      const s = getSessionSafe();
+      return s && s.course ? s.course : '';
+    }
+
+    function companyVisible(c, course) {
+      const target = normCourse(course);
+      if (!target || !c) return true;
+      const itemCourse = normCourse(c.course || (c.coordinator && c.coordinator.course) || '');
+      const itemCode = normCourse(c.code || (c.coordinator && c.coordinator.code) || '');
+      if (!itemCourse && !itemCode) return true;
+      return itemCourse === target || itemCode === target;
+    }
+
+    function companyMatches(c, q) {
+      const clean = text => String(text == null ? '' : text)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+      const typed = clean(q).split(/\s+/).filter(Boolean);
+      if (!typed.length) return true;
+      const all = clean(c.name) + ' ' + clean(c.details);
+      const words = all.split(/[^a-z0-9]+/).filter(Boolean);
+      return typed.every(t => words.some(w => w.startsWith(t)) || (t.length >= 4 && all.includes(t)));
+    }
+
+    function endOfDay(dateText) {
+      const p = String(dateText).split('-').map(Number);
+      if (p.length !== 3 || p.some(Number.isNaN)) return Infinity;
+      return new Date(p[0], p[1] - 1, p[2], 23, 59, 59, 999).getTime();
+    }
+
+    function companyIsClosed(c) {
+      return !!c.closed || (!!c.closesAt && Date.now() > endOfDay(c.closesAt));
+    }
+
+    function deadlineText(c) {
+      const p = String(c.closesAt || '').split('-').map(Number);
+      if (p.length !== 3 || p.some(Number.isNaN)) return '';
+      return 'Open until ' + new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-PH', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    if (typeof requireLogin === 'function') {
+      const allowed = requireLogin('student');
+      if (!allowed) return;
+    }
+
+    const grid = document.getElementById('companyGrid');
+    const modal = document.getElementById('modal');
+    const form = document.getElementById('selectForm');
+    const formMsg = document.getElementById('formMsg');
+    const searchInput = document.getElementById('companySearch');
+
+    function getAuthToken() {
+      const curSession = getSessionSafe();
+      const curAccount = getAccountSafe();
+      return (
+        (curSession && curSession.token) ||
+        (curAccount && curAccount.token) ||
+        localStorage.getItem('token') ||
+        localStorage.getItem('ojt_token') ||
+        localStorage.getItem('authToken') ||
+        sessionStorage.getItem('token') ||
+        ''
+      );
+    }
+
+    let companies = [];
+    let selectionsMap = {};
+    let pickedCompany = null;
+    let query = '';
+    let loading = false;
+    let lastApiError = '';
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    async function apiRequest(endpoint, options = {}) {
+      const token = getAuthToken();
+      const res = await fetch(API_BASE + endpoint, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          ...(options.headers || {})
+        }
+      });
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error('The server returned an invalid response.');
+      }
+
+      if (!res.ok || data.success === false) {
+        throw new Error(data.message || `Request failed (${res.status}).`);
+      }
+
+      return data;
+    }
+
+    function buildSelectionsMapFromCompanies(list) {
+      const map = {};
+      list.forEach(c => {
+        const id = normId(c);
+        map[id] = Array.isArray(c.selections) ? c.selections : [];
+      });
+      return map;
+    }
+
+    function normalizeCompanyItem(c) {
+      const slotsNum = Number(c && c.slots);
+      return {
+        ...c,
+        id: normId(c),
+        name: c && (c.name || c.companyName || c.company || 'Unnamed Company'),
+        details: c && (c.details || c.address || c.location || ''),
+        slots: Number.isFinite(slotsNum) && slotsNum > 0 ? slotsNum : 5
+      };
+    }
+
+    async function refreshData() {
+      lastApiError = '';
+      const token = getAuthToken();
+      const course = myCourse();
+
+      if (token) {
+        try {
+          const data = await apiRequest('/api/student/companies', { cache: 'no-store' });
+          const raw = Array.isArray(data)
+            ? data
+            : Array.isArray(data.companies)
+              ? data.companies
+              : Array.isArray(data.data)
+                ? data.data
+                : [];
+
+          companies = raw.map(normalizeCompanyItem);
+          selectionsMap = buildSelectionsMapFromCompanies(companies);
+          saveLocalCompanies(companies);
+          saveLocalSelections(selectionsMap);
+          return;
+        } catch (err) {
+          lastApiError = err.message || 'Unable to load companies from server.';
+          console.warn('API companies fallback to local:', lastApiError);
+        }
+      }
+
+      companies = loadLocalCompanies()
+        .filter(c => companyVisible(c, course))
+        .map(normalizeCompanyItem);
+      selectionsMap = loadLocalSelections();
+    }
+
+    function findMine() {
+      const s = getSessionSafe();
+      const acc = getAccountSafe();
+      const username = (s && s.username) || (acc && acc.username) || '';
+      const savedMine = readJSON(MINE_KEY, {});
+
+      for (const c of companies) {
+        const id = normId(c);
+        const list = selectionsMap[id] || [];
+        const found = list.find(x =>
+          (username && x.username === username) ||
+          (!username && savedMine && x.id === savedMine.entryId)
+        );
+        if (found) return { companyId: id, entryId: found.id || found._id || username };
+      }
+      return null;
+    }
+
+    function render() {
+      if (!grid) return;
+      grid.style.display = 'grid';
+
+      const mine = findMine();
+      if (mine) {
+        localStorage.setItem(MINE_KEY, JSON.stringify(mine));
+      } else {
+        localStorage.removeItem(MINE_KEY);
+      }
+
+      if (!companies.length) {
+        const msg = lastApiError
+          ? `Unable to load companies: ${esc(lastApiError)}`
+          : 'No companies available yet.';
+        grid.innerHTML = `<p class="empty">${msg}</p>`;
+        return;
+      }
+
+      const shown = companies.filter(c => companyMatches(c, query));
+      if (!shown.length) {
+        grid.innerHTML = '<p class="empty">No company matches “' + esc(query) + '”.</p>';
+        return;
+      }
+
+      grid.innerHTML = shown.map(c => {
+        const id = normId(c);
+        const list = selectionsMap[id] || [];
+        const isMine = !!(mine && mine.companyId === id);
+        const full = list.length >= c.slots;
+        const closed = companyIsClosed(c);
+
+        const slotItems = Array.from({ length: c.slots }, (_, i) => {
+          const s = list[i];
+          return s
+            ? `<li title="${esc(s.name)} - ${esc(s.course)} - ${esc(s.section)}"><span class="nm">${esc(s.name)}</span><small>${esc(s.course)} - ${esc(s.section)}</small></li>`
+            : '<li></li>';
+        }).join('');
+
+        let label = 'Select', disabled = '';
+        if (isMine) label = 'Selected ✓ (tap to cancel)';
+        else if (mine) disabled = 'disabled title="You already selected a company"';
+        else if (closed) { label = 'Closed'; disabled = 'disabled title="Selection for this company is closed"'; }
+        else if (full) { label = 'Full'; disabled = 'disabled'; }
+
+        return `
+          <article class="card ${isMine ? 'mine' : ''}">
+            <h3>${esc(c.name)}</h3>
+            <p class="details">${esc(c.details)}</p>
+            ${(!closed && c.closesAt) ? '<p class="deadline">' + esc(deadlineText(c)) + '</p>' : ''}
+            <p class="slot-title">Slot</p>
+            <ol class="slots${c.slots > 3 ? ' scroll' : ''}"${c.slots > 3 ? ' tabindex="0" aria-label="Students who selected this company"' : ''}>${slotItems}</ol>
+            <button type="button" class="select-btn" data-id="${esc(id)}" ${disabled}>${label}</button>
+          </article>`;
+      }).join('');
+    }
+
+    if (grid) {
+      grid.addEventListener('click', async e => {
+        const btn = e.target.closest('.select-btn');
+        if (!btn || loading) return;
+
+        const companyId = btn.dataset.id;
+        const mine = findMine();
+        const s = getSessionSafe();
+
+        if (mine && mine.companyId === companyId) {
+          if (!confirm('Cancel your selection for this company?')) return;
+          loading = true;
+          btn.disabled = true;
+          try {
+            if (getAuthToken()) {
+              await apiRequest(`/api/student/companies/${encodeURIComponent(companyId)}/select`, {
+                method: 'DELETE'
+              });
+              await refreshData();
+            } else {
+              const data = loadLocalSelections();
+              data[companyId] = (data[companyId] || []).filter(item => (item.id || item.username) !== mine.entryId);
+              saveLocalSelections(data);
+              selectionsMap = data;
+            }
+            localStorage.removeItem(MINE_KEY);
+            render();
+          } catch (err) {
+            alert(err.message || 'Unable to cancel selection.');
+            render();
+          } finally {
+            loading = false;
+          }
+          return;
+        }
+
+        pickedCompany = companies.find(c => normId(c) === companyId);
+        if (!pickedCompany || !modal || !form) return;
+
+        document.getElementById('modalCompany').textContent = pickedCompany.name;
+        if (formMsg) formMsg.textContent = '';
+        form.reset();
+
+        const acc = getAccountSafe();
+        if (acc) {
+          form.elements.name.value = acc.name || '';
+          form.elements.course.value = acc.course || '';
+          form.elements.section.value = acc.section || '';
+          form.elements.contact.value = acc.contact || '';
+        }
+
+        modal.hidden = false;
+        form.elements.name.focus();
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!pickedCompany || loading) return;
+
+        const companyId = normId(pickedCompany);
+        const fresh = companies.find(c => normId(c) === companyId);
+        if (!fresh || companyIsClosed(fresh)) {
+          if (formMsg) formMsg.textContent = 'Selection for this company is closed.';
+          render();
+          return;
+        }
+
+        const currentList = selectionsMap[companyId] || [];
+        if (currentList.length >= fresh.slots) {
+          if (formMsg) formMsg.textContent = 'Sorry, this company just got full.';
+          render();
+          return;
+        }
+
+        const payload = {
+          name: form.elements.name.value.trim(),
+          course: form.elements.course.value.trim(),
+          section: form.elements.section.value.trim(),
+          contact: form.elements.contact.value.trim()
+        };
+
+        const s = getSessionSafe();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        loading = true;
+        if (submitBtn) submitBtn.disabled = true;
+        if (formMsg) formMsg.textContent = 'Saving...';
+
+        try {
+          if (getAuthToken()) {
+            await apiRequest(`/api/student/companies/${encodeURIComponent(companyId)}/select`, {
+              method: 'POST',
+              body: JSON.stringify(payload)
+            });
+            await refreshData();
+          } else {
+            const entry = {
+              id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+              ...payload,
+              username: s ? s.username : ''
+            };
+            const data = loadLocalSelections();
+            data[companyId] = [...(data[companyId] || []), entry];
+            saveLocalSelections(data);
+            selectionsMap = data;
+          }
+
+          localStorage.setItem('ojt_user_name', payload.name);
+          closeModal();
+          showName();
+          render();
+        } catch (err) {
+          if (formMsg) formMsg.textContent = err.message || 'Unable to save selection.';
+        } finally {
+          loading = false;
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
+
+    function closeModal() {
+      if (modal) modal.hidden = true;
+    }
+
+    const cancelBtn = document.getElementById('cancelBtn');
+    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+    if (modal) {
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
+    });
+
+    function showName() {
+      const s = getSessionSafe();
+      const acc = getAccountSafe();
+      const n = (s && s.name) || (acc && acc.name) || localStorage.getItem('ojt_user_name');
+      const nameEl = document.getElementById('userName');
+      if (n && nameEl) nameEl.textContent = n;
+
+      const course = myCourse();
+      const courseTag = document.getElementById('courseTag');
+      const courseName = document.getElementById('courseName');
+      if (courseTag && courseName && course) {
+        courseName.textContent = course;
+        courseTag.hidden = false;
+      }
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', e => {
+        query = e.target.value;
+        render();
+      });
+    }
+
+    showName();
+    refreshData()
+      .then(render)
+      .catch(err => {
+        console.error('STUDENT DASH LOAD ERROR:', err);
+        if (grid) {
+          grid.innerHTML = '<p class="empty">' + esc(err.message || 'Unable to load companies.') + '</p>';
+        }
+      });
+
+    setInterval(() => {
+      if (!document.hidden && !loading) {
+        refreshData().then(render).catch(() => {});
+      }
+    }, 10000);
+  })();
+  </script>
+  <script src="js/setting.js"></script>
+</body>
+</html>

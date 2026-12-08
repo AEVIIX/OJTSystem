@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student List | ZPPSU OJT System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin_students.css">
+  <link rel="stylesheet" href="css/admin_course_cards.css">
+</head>
+<body data-role="admin">
+
+  <header class="welcome">
+    <div class="avatar" role="img" aria-label="Profile photo"></div>
+    <p class="welcome-text">Welcome<br><span id="userName">Admin FullName</span></p>
+    <div class="course-tag" id="courseTag" hidden><small>Course</small><strong id="courseName"></strong></div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1 class="page-title" id="pageTitle">Student List</h1>
+        <p class="page-summary" id="summary"></p>
+      </div>
+    </div>
+
+    <div id="adminContent"></div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="admin_dash.html">Dashboard</a>
+    <a href="admin_request.html">Request</a>
+    <a href="admin_company.html">Manage Company</a>
+    <a href="admin_students.html">Student List</a>
+    <a href="admin_coordinators.html">Coordinator List</a>
+    <a href="admin_setting.html">Settings</a>
+  </nav>
+
+  <script src="js/auth.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/admin_common.js"></script>
+  <script src="js/setting.js"></script>
+  <script src="js/admin_students.js"></script>
+  <script>
+    window.addEventListener('load', async () => {
+      if (document.body.dataset.ready) return;
+      const files = ['js/auth.js', 'js/data.js', 'js/admin_common.js', 'js/setting.js', 'js/admin_students.js'];
+      const missing = [];
+      for (const f of files) {
+        try { const r = await fetch(f, { cache: 'no-store' }); if (!r.ok) missing.push(f); }
+        catch { missing.push(f); }
+      }
+      if (missing.length) {
+        document.querySelector('main').insertAdjacentHTML(
+          'afterbegin',
+          '<p class="panel">These files were not found: <b>' + missing.join(', ') + '</b>. Put them inside your js folder, then refresh.</p>'
+        );
+      }
+    });
+  </script>
+</body>
+</html>

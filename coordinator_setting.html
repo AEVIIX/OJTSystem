@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coordinator Settings | ZPPSU OJT System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/coordinator_setting.css">
+</head>
+<body data-role="coordinator" class="no-nav">
+
+  <main class="settings-page">
+    <a href="coordinator_dash.html" class="back-link">← Back to Dashboard</a>
+    <h1>Coordinator Settings</h1>
+    <div class="settings-grid" id="settingsContent"></div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="coordinator_dash.html">Dashboard</a>
+    <a href="coordinator_setting.html">Settings</a>
+  </nav>
+
+  <script src="js/auth.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/setting.js"></script>
+  <script src="js/setting_page.js"></script>
+  <script>
+    window.addEventListener('load', async () => {
+      const box = document.getElementById('settingsContent');
+      if (!box || box.children.length) return;
+      const files = ['js/auth.js', 'js/data.js', 'js/setting.js', 'js/setting_page.js'];
+      const missing = [];
+      for (const f of files) {
+        try { const r = await fetch(f, { cache: 'no-store' }); if (!r.ok) missing.push(f); }
+        catch { missing.push(f); }
+      }
+      box.innerHTML = '<p class="panel">' + (missing.length
+        ? 'These files were not found: <b>' + missing.join(', ') + '</b>. Put them inside your js folder, then refresh.'
+        : 'The page could not start.') + '</p>';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coordinator Sign Up | ZPPSU OJT System</title>
+
+    <link rel="stylesheet" href="css/coordinator_signup.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="signup-container">
+      <section class="signup-card">
+        <div class="form-side">
+          <form id="signupForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fullname">Name</label>
+                <input
+                  type="text"
+                  id="fullname"
+                  placeholder="Enter full name"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  placeholder="Enter email address"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contact">Contact No.</label>
+                <input
+                  type="text"
+                  id="contact"
+                  placeholder="Enter contact number"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="course">Course</label>
+                <select id="course" required>
+                  <option value="">Loading courses...</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                  type="text"
+                  id="username"
+                  placeholder="Create username"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                  <input
+                    type="password"
+                    id="password"
+                    placeholder="At least 8 characters"
+                    minlength="8"
+                    required
+                  />
+                  <button type="button" id="togglePassword">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <small class="password-hint">Password must contain at least 8 characters.</small>
+
+            <p id="signupMessage" class="signup-message"></p>
+
+            <button type="submit" id="signupButton" class="signup-button">
+              Create Account
+            </button>
+          </form>
+
+          <div class="login-link">
+            Already have an account?
+            <a href="coordinator_login.html" id="signInLink">Sign In</a>
+          </div>
+        </div>
+
+        <div class="logo-area">
+          <div class="logo">
+            <img src="img/logo.png" alt="ZPPSU OJT Logo" />
+          </div>
+          <h1>Coordinator Registration</h1>
+          <p>Create your coordinator account</p>
+        </div>
+      </section>
+    </main>
+
+    <div class="popup-overlay" id="successPopup">
+      <div class="popup-card">
+        <div class="success-icon">✓</div>
+
+        <h2>Registration Successful!</h2>
+
+        <p>Your coordinator account has been created.</p>
+
+        <div class="course-code-box">
+          <span>Your Assigned Course Code</span>
+          <strong id="successCourseCode">--------</strong>
+        </div>
+
+        <p class="popup-note">
+          Keep your course code safe. You will need it when signing in.
+        </p>
+
+        <button type="button" id="proceedLogin">Proceed to Login</button>
+      </div>
+    </div>
+
+    <script>
+      const API = "http://localhost:3000/api";
+
+      const signupForm = document.getElementById("signupForm");
+      const courseSelect = document.getElementById("course");
+      const courseCodeList = document.getElementById("courseCodeList");
+      const signupMessage = document.getElementById("signupMessage");
+      const signupButton = document.getElementById("signupButton");
+
+      const successPopup = document.getElementById("successPopup");
+      const successCourseCode = document.getElementById("successCourseCode");
+      const proceedLogin = document.getElementById("proceedLogin");
+
+      function formatCourseName(course) {
+        return course
+          .toLowerCase()
+          .replace(/\b\w/g, (letter) => letter.toUpperCase())
+          .replace(/\bBs\b/g, "BS");
+      }
+
+      function displayCourseCodes(courses) {
+        if (!courseCodeList) return;
+        courseCodeList.innerHTML = "";
+
+        if (!courses || courses.length === 0) {
+          courseCodeList.innerHTML = "<p>No course codes available.</p>";
+          return;
+        }
+
+        const heading = document.createElement("p");
+        heading.className = "course-code-heading";
+        heading.textContent = "Registered Course Codes";
+        courseCodeList.appendChild(heading);
+
+        courses.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "course-code-item";
+
+          const courseName = document.createElement("span");
+          courseName.textContent = formatCourseName(item.course);
+
+          const code = document.createElement("strong");
+          code.textContent = item.code || "No code";
+
+          const status = document.createElement("small");
+          status.textContent = item.assigned ? "Already assigned" : "Available";
+
+          status.className = item.assigned
+            ? "course-status assigned"
+            : "course-status available";
+
+          const details = document.createElement("div");
+          details.className = "course-code-details";
+
+          details.appendChild(courseName);
+          details.appendChild(code);
+
+          row.appendChild(details);
+          row.appendChild(status);
+
+          courseCodeList.appendChild(row);
+        });
+      }
+
+      async function loadCourses() {
+        try {
+          signupButton.disabled = true;
+
+          const response = await fetch(`${API}/coordinator/courses`);
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load courses.");
+          }
+
+          const availableCourses = data.courses.filter(
+            (item) => !item.assigned,
+          );
+
+          courseSelect.innerHTML = "";
+
+          if (availableCourses.length === 0) {
+            courseSelect.innerHTML =
+              '<option value="">All courses already have coordinators</option>';
+
+            signupButton.disabled = true;
+            signupButton.textContent = "No Available Courses";
+            return;
+          }
+
+          courseSelect.innerHTML =
+            '<option value="">Select your course</option>';
+
+          availableCourses.forEach((item) => {
+            const option = document.createElement("option");
+            option.value = item.course;
+            option.textContent = formatCourseName(item.course);
+            courseSelect.appendChild(option);
+          });
+
+          signupButton.disabled = false;
+          signupButton.textContent = "Create Account";
+        } catch (error) {
+          courseSelect.innerHTML =
+            '<option value="">Unable to load courses</option>';
+
+          signupMessage.textContent =
+            "Cannot connect to the server. Please try again.";
+
+          signupMessage.className = "signup-message error";
+          signupButton.disabled = true;
+        }
+      }
+
+      loadCourses();
+
+      document
+        .getElementById("togglePassword")
+        .addEventListener("click", function () {
+          const password = document.getElementById("password");
+
+          if (password.type === "password") {
+            password.type = "text";
+            this.textContent = "Hide";
+          } else {
+            password.type = "password";
+            this.textContent = "Show";
+          }
+        });
+
+      signupForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        signupMessage.textContent = "";
+        signupMessage.className = "signup-message";
+
+        const formData = {
+          name: document.getElementById("fullname").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          contact: document.getElementById("contact").value.trim(),
+          course: courseSelect.value,
+          username: document.getElementById("username").value.trim(),
+          password: document.getElementById("password").value,
+        };
+
+        if (!formData.course) {
+          signupMessage.textContent = "Please select an available course.";
+          signupMessage.classList.add("error");
+          return;
+        }
+
+        if (formData.password.length < 8) {
+          signupMessage.textContent =
+            "Password must contain at least 8 characters.";
+          signupMessage.classList.add("error");
+          return;
+        }
+
+        signupButton.disabled = true;
+        signupButton.textContent = "Creating Account...";
+
+        try {
+          const response = await fetch(`${API}/coordinator/signup`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Registration failed.");
+          }
+
+          successCourseCode.textContent = data.courseCode;
+          successPopup.classList.add("active");
+
+          signupForm.reset();
+        } catch (error) {
+          signupMessage.textContent = error.message;
+          signupMessage.classList.add("error");
+
+          await loadCourses();
+        } finally {
+          if (!successPopup.classList.contains("active")) {
+            signupButton.disabled = false;
+            signupButton.textContent = "Create Account";
+          }
+        }
+      });
+
+      proceedLogin.addEventListener("click", function () {
+        window.location.href = "coordinator_login.html";
+      });
+
+      const signInLink = document.getElementById("signInLink");
+      if (signInLink) {
+        signInLink.addEventListener("click", function (event) {
+          event.preventDefault();
+          const targetUrl = this.href;
+          document.body.classList.add("slide-left");
+          setTimeout(() => {
+            window.location.href = targetUrl;
+          }, 550);
+        });
+      }
+    </script>
+  </body>
+</html>

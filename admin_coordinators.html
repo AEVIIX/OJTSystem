@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coordinator List | ZPPSU OJT System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/admin_coordinators.css">
+    <link rel="stylesheet" href="css/admin_course_codes.css">
+    <style>
+        .course-modal-box .course-modal-heading h2,
+        .course-modal-box #courseTitle {
+            color: #ffffff;
+            opacity: 1;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+        }
+
+        .course-modal-box .course-modal-heading p {
+            color: #fef2f2;
+            opacity: 0.95;
+        }
+
+        .course-table-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .course-search-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #111827;
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .course-search-input:focus {
+            outline: none;
+            border-color: #eab308;
+            box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25);
+        }
+    </style>
+</head>
+<body data-role="admin">
+
+<header class="welcome">
+    <div class="avatar" role="img" aria-label="Profile photo"></div>
+    <p class="welcome-text">
+        Welcome<br>
+        <span id="userName">Admin FullName</span>
+    </p>
+    <div class="course-tag" id="courseTag" hidden>
+        <small>Course</small>
+        <strong id="courseName"></strong>
+    </div>
+</header>
+
+<main>
+    <div class="page-head">
+        <h1 class="page-title" id="pageTitle">Coordinator List</h1>
+        <p class="page-summary" id="summary"></p>
+    </div>
+
+    <div id="adminContent"></div>
+</main>
+
+<nav class="bottom-nav" aria-label="Main">
+    <a href="admin_dash.html">Dashboard</a>
+    <a href="admin_request.html">Request</a>
+    <a href="admin_company.html">Manage Company</a>
+    <a href="admin_students.html">Student List</a>
+    <a href="admin_coordinators.html">Coordinator List</a>
+    <a href="admin_setting.html">Settings</a>
+</nav>
+
+<!-- ADD COORDINATOR POPUP -->
+<div class="modal" id="coModal" hidden>
+    <div class="modal-box profile-box" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+        <h2 id="coTitle">Add Coordinator</h2>
+
+        <form id="coForm" autocomplete="off">
+            <div class="form-grid">
+                <label>
+                    Full Name
+                    <input type="text" name="name" required>
+                </label>
+
+                <label>
+                    Email
+                    <input type="email" name="email" placeholder="example@gmail.com">
+                </label>
+
+                <label>
+                    Contact Number
+                    <input type="tel" name="contact" placeholder="09123456789">
+                </label>
+
+                <label>
+                    Course Code
+                    <input type="text" name="code" placeholder="BSIT01" required>
+                </label>
+
+                <label>
+                    Username
+                    <input type="text" name="username" required>
+                </label>
+
+                <label class="wide">
+                    Password
+                    <input type="password" name="password" autocomplete="new-password" required>
+                </label>
+            </div>
+
+            <p class="form-msg" id="coMsg" role="alert"></p>
+
+            <div class="modal-actions">
+                <button type="button" id="coCancel">Cancel</button>
+                <button type="submit">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- COURSE CODE POPUP -->
+<div class="modal" id="courseModal" hidden>
+    <div class="modal-box course-modal-box" role="dialog" aria-modal="true" aria-labelledby="courseTitle">
+
+        <div class="course-modal-heading">
+            <div>
+                <h2 id="courseTitle">Course Code Management</h2>
+                <p>Upload, add, edit, or delete course login codes.</p>
+            </div>
+            <button type="button" class="course-close" id="courseClose" aria-label="Close">×</button>
+        </div>
+
+        <div class="course-section">
+            <h3>Upload Excel File</h3>
+            <p class="course-help">Your Excel file must have two columns: Course and Course Code.</p>
+
+            <form id="excelForm">
+                <div class="excel-upload-row">
+                    <input type="file" id="excelFile" accept=".xlsx,.xls" required>
+                    <button type="submit" id="uploadBtn">Upload Excel</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="course-section">
+            <h3 id="courseFormTitle">Add Course Manually</h3>
+
+            <form id="courseForm">
+                <div class="course-fields">
+                    <label>
+                        Course Name
+                        <input type="text" id="courseNameInput" placeholder="BS Information Technology" required>
+                    </label>
+
+                    <label>
+                        Course Code
+                        <input type="text" id="courseCodeInput" placeholder="BSIT01" required>
+                    </label>
+                </div>
+
+                <div class="course-form-actions">
+                    <button type="button" id="cancelEditBtn" hidden>Cancel Edit</button>
+                    <button type="submit" id="saveCourseBtn">+ Add Course</button>
+                </div>
+            </form>
+        </div>
+
+        <p id="courseMessage" role="alert"></p>
+
+        <div class="course-section">
+            <h3>Registered Course Codes</h3>
+
+            <div class="course-table-toolbar">
+                <input
+                    type="search"
+                    id="courseSearchInput"
+                    class="course-search-input"
+                    placeholder="Search course name or course code..."
+                    aria-label="Search registered course codes"
+                >
+            </div>
+
+            <div class="course-table-wrap">
+                <table class="course-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Course</th>
+                            <th>Course Code</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="courseRows">
+                        <tr>
+                            <td colspan="4">Loading course codes...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/data.js"></script>
+<script src="js/admin_common.js"></script>
+<script src="js/setting.js"></script>
+<script src="js/admin_coordinators.js"></script>
+
+</body>
+</html>

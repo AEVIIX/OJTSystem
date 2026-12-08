@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OJT Coordinator Sign In | ZPPSU OJT System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/coordinator_login.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <span class="navbar-title">SYSTEM</span>
+    <a href="index.html" class="navbar-back">BACK</a>
+  </header>
+
+  <main class="login-panel">
+    <section class="login-brand">
+      <img src="img/logo.png" alt="ZPPSU On-the-Job Training logo">
+      <p>Web-Based OJT Company Selection and Placement Management System for Students of ZPPSU</p>
+    </section>
+
+    <section class="login-form">
+      <h2>OJT Coordinator<br>SIGN IN</h2>
+
+      <form id="coordinatorLoginForm">
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3 5v2h10V8zm0 4v2h10v-2zm0 4v2h6v-2z"/>
+          </svg>
+          <input type="text" name="code" placeholder="COURSE CODE" required autocomplete="off">
+        </div>
+
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="7" r="5"/>
+            <path d="M2 23c0-6 4-9 10-9s10 3 10 9z"/>
+          </svg>
+          <input type="text" name="username" placeholder="USERNAME" required autocomplete="username">
+        </div>
+
+        <div class="field">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 10V7a6 6 0 0 1 12 0v3h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zm3 0h6V7a3 3 0 0 0-6 0z"/>
+          </svg>
+          <input type="password" name="password" id="password" placeholder="PASSWORD" required autocomplete="current-password">
+          <button type="button" class="toggle" id="togglePassword" aria-label="Show or hide password">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <a href="#" class="forgot">Forgot Password</a>
+        <p class="form-msg" id="loginMsg" role="alert"></p>
+        <button type="submit" class="btn-login" id="loginButton">LOGIN</button>
+      </form>
+
+      <p class="or">OR</p>
+      <p class="signup">Don't have an account? <a href="coordinator_signup.html" id="signupLink">SIGN UP</a></p>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+
+  <script>
+    const API_URL = 'http://localhost:3000';
+
+    const form = document.getElementById('coordinatorLoginForm');
+    const loginMsg = document.getElementById('loginMsg');
+    const loginButton = document.getElementById('loginButton');
+    const passwordInput = document.getElementById('password');
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const code = form.elements['code'].value.trim().toUpperCase();
+      const username = form.elements['username'].value.trim();
+      const password = form.elements['password'].value;
+
+      loginMsg.textContent = '';
+      loginButton.disabled = true;
+      loginButton.textContent = 'PLEASE WAIT...';
+
+      try {
+        const response = await fetch(`${API_URL}/api/coordinator/login`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            code,
+            username,
+            password
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Invalid login credentials.');
+        }
+
+        const coordinator = data.coordinator;
+
+        const sessionData = {
+          role: 'coordinator',
+          id: coordinator.id,
+          name: coordinator.name,
+          username: coordinator.username,
+          employeeId: coordinator.employeeId,
+          code: coordinator.code,
+          course: coordinator.course,
+          token: data.token
+        };
+
+        sessionStorage.setItem('ojt_session', JSON.stringify(sessionData));
+        sessionStorage.setItem('ojt_coordinator_token', data.token);
+
+        if (typeof setSession === 'function') {
+          setSession(sessionData);
+        }
+
+        window.location.href = 'coordinator_dash.html';
+
+      } catch (error) {
+        console.error('Coordinator login error:', error);
+
+        loginMsg.textContent = error.message === 'Failed to fetch'
+          ? 'Cannot connect to the server. Please check if the backend is running.'
+          : error.message;
+
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = 'LOGIN';
+      }
+    });
+
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      passwordInput.type = passwordInput.type === 'password'
+        ? 'text'
+        : 'password';
+    });
+
+    document.getElementById('signupLink').addEventListener('click', function(e) {
+      e.preventDefault();
+
+      const url = this.href;
+      document.body.classList.add('leaving');
+
+      setTimeout(function() {
+        window.location.href = url;
+      }, 1200);
+    });
+  </script>
+
+</body>
+</html>

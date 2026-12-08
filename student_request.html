@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request a Company | ZPPSU OJT System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/student_request.css">
+</head>
+<body data-role="student">
+  <header class="welcome">
+    <div class="avatar" role="img" aria-label="Profile photo"></div>
+    <p class="welcome-text">Welcome<br><span id="userName">User FullName</span></p>
+    <div class="course-tag" id="courseTag" hidden><small>Course</small><strong id="courseName"></strong></div>
+  </header>
+
+  <main class="settings-page">
+    <h1>Request a Company</h1>
+    <div class="settings-grid">
+      <section class="panel">
+        <h2>Company not on the list?</h2>
+        <p class="hint">Fill in the company’s details. The OJT Coordinator will review your request and reply by email.</p>
+        <form id="reqForm" autocomplete="off">
+          <label>Company Name <input type="text" name="company" required></label>
+          <label>Company Address <input type="text" name="address" required></label>
+          <label>Contact Person <input type="text" name="person" required></label>
+          <label>Position <input type="text" name="position" required placeholder="e.g., HR Manager"></label>
+          <label>Contact Number <input type="tel" name="phone" required pattern="[0-9+ \(\)\-]{7,20}" title="Example: 09123456789 or (062) 123-4567"></label>
+          <p class="info" id="asInfo"></p>
+          <p class="msg" id="reqMsg" role="alert"></p>
+          <button type="submit" class="btn-main">Send Request</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>My Requests</h2>
+        <div id="myRequests" class="req-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="req-modal-backdrop" id="requestPopup" role="dialog" aria-modal="true" aria-labelledby="popupTitle" hidden>
+    <div class="req-modal-card">
+      <h3 id="popupTitle">Company Request Details</h3>
+      <div class="req-modal-field"><strong>Company Name</strong><span id="popCompany">-</span></div>
+      <div class="req-modal-field"><strong>Company Address</strong><span id="popAddress">-</span></div>
+      <div class="req-modal-field"><strong>Contact Person</strong><span id="popPerson">-</span></div>
+      <div class="req-modal-field"><strong>Position</strong><span id="popPosition">-</span></div>
+      <div class="req-modal-field"><strong>Contact Number</strong><span id="popPhone">-</span></div>
+      <div class="req-modal-field"><strong>Status</strong><span id="popStatus">-</span></div>
+      <div class="req-modal-field"><strong>Sent</strong><span id="popSent">-</span></div>
+      <div class="req-modal-field" id="popNoteWrap" hidden><strong id="popNoteLabel">Note</strong><span id="popNote">-</span></div>
+      <div class="req-modal-actions">
+        <button type="button" class="btn-main" id="popCancelBtn" hidden>Cancel Request</button>
+        <button type="button" class="btn-close-modal" id="closeRequestPopup">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="student_dash.html">Dashboard</a>
+    <a href="student_request.html">Request</a>
+    <a href="student_setting.html">Settings</a>
+  </nav>
+
+  <script src="js/auth.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/setting.js"></script>
+  <script src="js/student_request.js"></script>
+</body>
+</html>

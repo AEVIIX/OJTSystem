@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Requests | ZPPSU OJT System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin_request.css">
+  <link rel="stylesheet" href="css/admin_course_cards.css">
+  <style>
+    .req-course-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .req-course-search {
+      width: 100%;
+      max-width: 420px;
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #111827;
+      font: inherit;
+      font-size: 14px;
+    }
+
+    .req-course-search:focus {
+      outline: none;
+      border-color: #780000;
+    }
+
+    .req-course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    .req-course-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 6px;
+      text-align: left;
+      background: #ffffff;
+      color: #111827;
+      border: 1.5px solid #e5e7eb;
+      border-left: 5px solid #780000;
+      border-radius: 12px;
+      padding: 18px 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      font-family: inherit;
+    }
+
+    .req-course-card:hover,
+    .req-course-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: #780000;
+      border-left: 5px solid #780000;
+      box-shadow: 0 8px 20px rgba(120, 0, 0, 0.14);
+      outline: none;
+    }
+
+    .req-course-full {
+      font-size: 15px;
+      font-weight: 700;
+      color: #780000;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+
+    .req-course-code {
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+    }
+
+    .req-course-meta {
+      font-size: 12px;
+      color: #6b7280;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .btn-delete-req {
+      background: #991b1b;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-delete-req:hover:not(:disabled) {
+      background: #7f1d1d;
+    }
+
+    .btn-delete-req:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body data-role="admin">
+
+  <header class="welcome">
+    <div class="avatar" role="img" aria-label="Profile photo"></div>
+    <p class="welcome-text">Welcome<br><span id="userName">Admin FullName</span></p>
+    <div class="course-tag" id="courseTag" hidden><small>Course</small><strong id="courseName"></strong></div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1 class="page-title" id="pageTitle">Requests</h1>
+        <p class="page-summary" id="summary"></p>
+      </div>
+      <button type="button" class="back-courses-btn" id="backCoursesBtn" hidden>← All Courses</button>
+    </div>
+
+    <p class="msg" id="notice" role="status"></p>
+
+    <section id="coursesView">
+      <div class="req-course-toolbar">
+        <input
+          type="search"
+          id="courseSearchInput"
+          class="req-course-search"
+          placeholder="Search short code or full course name"
+          aria-label="Search course by short code or full name"
+        >
+      </div>
+      <div class="req-course-grid" id="courseCards"></div>
+    </section>
+
+    <section id="requestsView" hidden>
+      <div class="table-controls">
+        <select id="statusFilter" aria-label="Filter by status">
+          <option value="all">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="declined">Declined</option>
+        </select>
+        <input type="search" id="searchInput" placeholder="Search student, company, or section" aria-label="Search requests">
+        <button type="button" id="deleteSelectedBtn" class="btn-delete-req" disabled>Delete Selected (0)</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="requests-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="selectAllRequests" aria-label="Select all visible requests"></th>
+              <th>Student</th>
+              <th>Course / Section</th>
+              <th>Company</th>
+              <th>Address</th>
+              <th>Contact Person</th>
+              <th>Position</th>
+              <th>Contact Number</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="requestRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="adminContent" hidden></div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="admin_dash.html">Dashboard</a>
+    <a href="admin_request.html">Request</a>
+    <a href="admin_company.html">Manage Company</a>
+    <a href="admin_students.html">Student List</a>
+    <a href="admin_coordinators.html">Coordinator List</a>
+    <a href="admin_setting.html">Settings</a>
+  </nav>
+
+  <div class="modal" id="declineModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="declineTitle">
+      <h2 id="declineTitle">Decline Request</h2>
+      <p class="modal-company" id="declineFor"></p>
+      <form id="declineForm">
+        <label>Message to the student (why was it declined?)
+          <textarea name="reason" rows="4" required placeholder="Write the reason here. The student will see it and get it by email."></textarea>
+        </label>
+        <p class="form-msg" id="declineMsg" role="alert"></p>
+        <div class="modal-actions">
+          <button type="button" id="declineCancel">Cancel</button>
+          <button type="submit">Decline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/notify.js"></script>
+  <script src="js/admin_common.js"></script>
+  <script src="js/setting.js"></script>
+  <script>
+  (function () {
+    if (typeof requireLogin === 'function' && !requireLogin('admin')) return;
+
+    const API_BASE = window.OJT_API_BASE || 'http://localhost:3000';
+    const session = typeof getSession === 'function' ? getSession() : null;
+    const token = (typeof adminGetToken === 'function' ? adminGetToken() : '') ||
+      sessionStorage.getItem('ojt_admin_token') ||
+      (session && session.token) || '';
+
+    const pageTitle = document.getElementById('pageTitle');
+    const summary = document.getElementById('summary');
+    const notice = document.getElementById('notice');
+    const backCoursesBtn = document.getElementById('backCoursesBtn');
+    const coursesView = document.getElementById('coursesView');
+    const requestsView = document.getElementById('requestsView');
+    const courseSearchInput = document.getElementById('courseSearchInput');
+    const courseCards = document.getElementById('courseCards');
+    const tbody = document.getElementById('requestRows');
+    const statusFilter = document.getElementById('statusFilter');
+    const searchInput = document.getElementById('searchInput');
+    const selectAllCb = document.getElementById('selectAllRequests');
+    const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+    const declineModal = document.getElementById('declineModal');
+    const declineForm = document.getElementById('declineForm');
+    const declineMsg = document.getElementById('declineMsg');
+    const declineFor = document.getElementById('declineFor');
+
+    let allRequests = [];
+    let coursesList = [];
+    let selectedCourse = '';
+    let pendingDeclineId = null;
+    const selectedIds = new Set();
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+    const normCourse = c => String(c || '').trim().toUpperCase();
+
+    function displayCourseTitle(code) {
+      if (typeof adminCourseFullName === 'function') {
+        const mapped = adminCourseFullName(code);
+        if (mapped) return String(mapped).toUpperCase();
+      }
+      if (typeof courseName === 'function') {
+        const mapped = courseName(code);
+        if (mapped) return String(mapped).toUpperCase();
+      }
+      return code;
+    }
+
+    function shortCourseCode(code) {
+      const clean = normCourse(code);
+      if (!clean) return 'UNASSIGNED';
+
+      if (!clean.includes(' ') && clean.length <= 16) {
+        return clean;
+      }
+
+      if (typeof adminCourseCodes === 'function' && typeof adminCourseFullName === 'function') {
+        const matchedCode = adminCourseCodes().find(
+          c => normCourse(adminCourseFullName(c)) === clean
+        );
+        if (matchedCode && normCourse(matchedCode) !== clean) {
+          return normCourse(matchedCode);
+        }
+      }
+
+      const skip = new Set(['OF', 'THE', 'AND', 'IN', 'FOR', 'TO', 'SA', 'NG']);
+      const words = clean.replace(/[^A-Z0-9\s-]/g, ' ').split(/\s+/).filter(Boolean);
+      const initials = words
+        .filter(w => !skip.has(w))
+        .map(w => w[0])
+        .join('');
+
+      return initials || clean;
+    }
+
+    function formatCourseSection(r) {
+      const code = String(r.course || '').trim();
+      const full = typeof adminCourseFullName === 'function' && code
+        ? adminCourseFullName(code)
+        : (typeof courseName === 'function' && code ? courseName(code) : code);
+      const courseLabel = full && full.toUpperCase() !== code.toUpperCase()
+        ? full.toUpperCase()
+        : code.toUpperCase();
+      return [courseLabel, r.section].filter(Boolean).join(' - ');
+    }
+
+    function getId(r) {
+      return String((r && (r._id || r.id)) || '');
+    }
+
+    async function apiRequest(endpoint, options = {}) {
+      const res = await fetch(API_BASE + endpoint, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false) {
+        throw new Error(data.message || `Request failed (${res.status}).`);
+      }
+      return data;
+    }
+
+    function buildCoursesList() {
+      const map = new Map();
+
+      allRequests.forEach(r => {
+        const code = normCourse(r.course) || 'UNASSIGNED';
+        if (!map.has(code)) {
+          map.set(code, { course: code, total: 0, pending: 0 });
+        }
+        const entry = map.get(code);
+        entry.total += 1;
+        if (String(r.status || 'pending').toLowerCase() === 'pending') {
+          entry.pending += 1;
+        }
+      });
+
+      coursesList = Array.from(map.values()).sort((a, b) => a.course.localeCompare(b.course));
+    }
+
+    function renderCourseCards() {
+      const q = String((courseSearchInput && courseSearchInput.value) || '').trim().toLowerCase();
+      const terms = q.split(/\s+/).filter(Boolean);
+
+      const filtered = coursesList.filter(c => {
+        if (!terms.length) return true;
+        const full = displayCourseTitle(c.course).toLowerCase();
+        const shortCode = shortCourseCode(c.course).toLowerCase();
+        const hay = `${c.course.toLowerCase()} ${shortCode} ${full}`;
+        return terms.every(t => hay.includes(t));
+      });
+
+      if (!coursesList.length) {
+        courseCards.innerHTML = '<p class="empty-note">No available courses with student company requests yet.</p>';
+        return;
+      }
+
+      if (!filtered.length) {
+        courseCards.innerHTML = '<p class="empty-note">No matching course found.</p>';
+        return;
+      }
+
+      courseCards.innerHTML = filtered.map(c => {
+        const full = displayCourseTitle(c.course);
+        const shortcut = shortCourseCode(c.course);
+        return `
+          <button type="button" class="req-course-card" data-course="${esc(c.course)}">
+            <span class="req-course-full">${esc(full)}</span>
+            <strong class="req-course-code">${esc(shortcut)}</strong>
+            <span class="req-course-meta">${c.total} request${c.total === 1 ? '' : 's'} · ${c.pending} pending</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function showCoursesView() {
+      selectedCourse = '';
+      selectedIds.clear();
+      pageTitle.textContent = 'Requests';
+      backCoursesBtn.hidden = true;
+      coursesView.hidden = false;
+      requestsView.hidden = true;
+
+      summary.textContent = 'Search or click a course to see its student requests';
+      renderCourseCards();
+    }
+
+    function showCourseRequests(courseCode) {
+      selectedCourse = normCourse(courseCode);
+      pageTitle.textContent = `${selectedCourse} Requests`;
+      backCoursesBtn.hidden = false;
+      coursesView.hidden = true;
+      requestsView.hidden = false;
+      renderTable();
+    }
+
+    function filteredRequests() {
+      const st = statusFilter ? statusFilter.value : 'all';
+      const q = String((searchInput && searchInput.value) || '').trim().toLowerCase();
+
+      return allRequests.filter(r => {
+        const rCourse = normCourse(r.course) || 'UNASSIGNED';
+        if (selectedCourse && rCourse !== selectedCourse) return false;
+        if (st !== 'all' && String(r.status || 'pending').toLowerCase() !== st) return false;
+        if (!q) return true;
+
+        const hay = [
+          r.studentName,
+          r.studentId,
+          r.username,
+          r.course,
+          r.section,
+          r.company,
+          r.address,
+          r.contactPerson,
+          r.position,
+          r.contactNumber
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function syncSelectionUI(visibleList) {
+      const visibleIds = visibleList.map(getId).filter(Boolean);
+      const selectedVisibleCount = visibleIds.filter(id => selectedIds.has(id)).length;
+
+      if (selectAllCb) {
+        selectAllCb.checked = visibleIds.length > 0 && selectedVisibleCount === visibleIds.length;
+        selectAllCb.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < visibleIds.length;
+      }
+
+      if (deleteSelectedBtn) {
+        const total = selectedIds.size;
+        deleteSelectedBtn.disabled = total === 0;
+        deleteSelectedBtn.textContent = `Delete Selected (${total})`;
+      }
+    }
+
+    function renderTable() {
+      const list = filteredRequests();
+      summary.textContent = `${list.length} request${list.length === 1 ? '' : 's'} in ${selectedCourse}`;
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="10" class="empty-cell">No student company requests found for this course.</td></tr>';
+        syncSelectionUI([]);
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => {
+        const id = getId(r);
+        const checked = selectedIds.has(id) ? 'checked' : '';
+        const status = String(r.status || 'pending').toLowerCase();
+        const courseSec = formatCourseSection(r);
+
+        const actionHtml = status === 'pending'
+          ? `<button type="button" class="btn-approve" data-approve="${esc(id)}">Approve</button>
+             <button type="button" class="btn-decline" data-decline="${esc(id)}">Decline</button>`
+          : `<span class="decided-text">${esc(status)}${r.reason ? ': ' + esc(r.reason) : ''}</span>`;
+
+        return `
+          <tr>
+            <td><input type="checkbox" data-select="${esc(id)}" ${checked} aria-label="Select request"></td>
+            <td><strong>${esc(r.studentName || r.username)}</strong><br><small>${esc(r.studentId || '')}</small></td>
+            <td>${esc(courseSec)}</td>
+            <td><strong>${esc(r.company)}</strong></td>
+            <td>${esc(r.address)}</td>
+            <td>${esc(r.contactPerson || '')}</td>
+            <td>${esc(r.position || '')}</td>
+            <td>${esc(r.contactNumber || '')}</td>
+            <td><span class="badge ${esc(status)}">${esc(status.toUpperCase())}</span></td>
+            <td>${actionHtml}</td>
+          </tr>`;
+      }).join('');
+
+      syncSelectionUI(list);
+    }
+
+    async function loadData() {
+      if (typeof adminLoadCoordinatorCourses === 'function') {
+        await adminLoadCoordinatorCourses().catch(() => {});
+      }
+      const data = await apiRequest('/api/admin/requests', { cache: 'no-store' });
+      allRequests = Array.isArray(data.requests) ? data.requests : [];
+      const validIds = new Set(allRequests.map(getId));
+      Array.from(selectedIds).forEach(id => {
+        if (!validIds.has(id)) selectedIds.delete(id);
+      });
+      buildCoursesList();
+
+      if (selectedCourse && coursesList.some(c => c.course === selectedCourse)) {
+        showCourseRequests(selectedCourse);
+      } else {
+        showCoursesView();
+      }
+      document.body.dataset.ready = '1';
+    }
+
+    async function decideRequest(id, status, reason = '') {
+      await apiRequest(`/api/admin/requests/${encodeURIComponent(id)}/decide`, {
+        method: 'PUT',
+        body: JSON.stringify({ status, reason })
+      });
+      notice.textContent = `Request ${status}.`;
+      await loadData();
+    }
+
+    async function deleteRequests(ids) {
+      for (const id of ids) {
+        await apiRequest(`/api/admin/requests/${encodeURIComponent(id)}`, {
+          method: 'DELETE'
+        });
+        selectedIds.delete(id);
+      }
+      notice.textContent = `${ids.length} request${ids.length === 1 ? '' : 's'} deleted.`;
+      await loadData();
+    }
+
+    courseSearchInput?.addEventListener('input', renderCourseCards);
+
+    courseCards.addEventListener('click', e => {
+      const card = e.target.closest('[data-course]');
+      if (!card) return;
+      notice.textContent = '';
+      showCourseRequests(card.dataset.course);
+    });
+
+    backCoursesBtn.addEventListener('click', () => {
+      notice.textContent = '';
+      showCoursesView();
+    });
+
+    selectAllCb?.addEventListener('change', () => {
+      const visible = filteredRequests();
+      if (selectAllCb.checked) {
+        visible.forEach(r => {
+          const id = getId(r);
+          if (id) selectedIds.add(id);
+        });
+      } else {
+        visible.forEach(r => selectedIds.delete(getId(r)));
+      }
+      renderTable();
+    });
+
+    tbody.addEventListener('change', e => {
+      const cb = e.target.closest('[data-select]');
+      if (!cb) return;
+      if (cb.checked) selectedIds.add(cb.dataset.select);
+      else selectedIds.delete(cb.dataset.select);
+      syncSelectionUI(filteredRequests());
+    });
+
+    deleteSelectedBtn?.addEventListener('click', async () => {
+      const ids = Array.from(selectedIds);
+      if (!ids.length) return;
+      if (!confirm(`Delete ${ids.length} selected request${ids.length === 1 ? '' : 's'}?`)) return;
+      deleteSelectedBtn.disabled = true;
+      try {
+        await deleteRequests(ids);
+      } catch (err) {
+        notice.textContent = err.message;
+        deleteSelectedBtn.disabled = false;
+      }
+    });
+
+    tbody.addEventListener('click', async e => {
+      const approveBtn = e.target.closest('[data-approve]');
+      const declineBtn = e.target.closest('[data-decline]');
+
+      if (approveBtn) {
+        const id = approveBtn.dataset.approve;
+        approveBtn.disabled = true;
+        try {
+          await decideRequest(id, 'approved');
+        } catch (err) {
+          notice.textContent = err.message;
+          approveBtn.disabled = false;
+        }
+        return;
+      }
+
+      if (declineBtn) {
+        const id = declineBtn.dataset.decline;
+        const item = allRequests.find(r => getId(r) === id);
+        pendingDeclineId = id;
+        declineFor.textContent = item ? `${item.company} — ${item.studentName || item.username}` : '';
+        declineMsg.textContent = '';
+        declineForm.reset();
+        declineModal.hidden = false;
+        declineForm.elements.reason.focus();
+      }
+    });
+
+    declineForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!pendingDeclineId) return;
+      const reason = String(declineForm.elements.reason.value || '').trim();
+      if (reason.length < 5) {
+        declineMsg.textContent = 'Please enter at least 5 characters.';
+        return;
+      }
+      const submitBtn = declineForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        await decideRequest(pendingDeclineId, 'declined', reason);
+        declineModal.hidden = true;
+        pendingDeclineId = null;
+      } catch (err) {
+        declineMsg.textContent = err.message;
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('declineCancel').addEventListener('click', () => {
+      declineModal.hidden = true;
+      pendingDeclineId = null;
+    });
+
+    statusFilter?.addEventListener('change', renderTable);
+    searchInput?.addEventListener('input', renderTable);
+
+    window.addEventListener('admincoursesupdated', () => {
+      if (!selectedCourse) renderCourseCards();
+    });
+
+    loadData().catch(err => {
+      console.error('LOAD ADMIN REQUESTS ERROR:', err);
+      summary.textContent = err.message;
+      coursesView.hidden = false;
+      courseCards.innerHTML = `<p class="empty-note">${esc(err.message)}</p>`;
+    });
+  })();
+  </script>
+</body>
+</html>

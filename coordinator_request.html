@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Requests | ZPPSU OJT System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/coordinator_request.css">
+  <style>
+    .btn-delete-req {
+      background: #991b1b;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-delete-req:hover:not(:disabled) {
+      background: #7f1d1d;
+    }
+
+    .btn-delete-req:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body data-role="coordinator">
+
+  <header class="welcome">
+    <div class="avatar" role="img" aria-label="Profile photo"></div>
+    <p class="welcome-text">Welcome<br><span id="userName">Coordinator FullName</span></p>
+    <div class="course-tag" id="courseTag" hidden><small>Course</small><strong id="courseName"></strong></div>
+  </header>
+
+  <main class="settings-page">
+    <div class="page-head">
+      <h1 id="pageTitle">Student Requests</h1>
+      <div class="filters">
+        <select id="statusFilter" aria-label="Filter by status">
+          <option value="all">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="declined">Declined</option>
+        </select>
+        <input type="search" id="searchInput" placeholder="Search student, company, or section" aria-label="Search requests">
+        <button type="button" id="deleteSelectedBtn" class="btn-delete-req" disabled>Delete Selected (0)</button>
+      </div>
+    </div>
+
+    <p class="msg ok" id="notice" role="status"></p>
+
+    <div class="table-wrap">
+      <table class="requests-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAllRequests" aria-label="Select all visible requests"></th>
+            <th>Student</th>
+            <th>Course / Section</th>
+            <th>Company</th>
+            <th>Address</th>
+            <th>Contact Person</th>
+            <th>Position</th>
+            <th>Contact Number</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="requestRows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="coordinator_dash.html">Dashboard</a>
+    <a href="coordinator_request.html">Student Request</a>
+    <a href="coordinator_company.html">Manage Company</a>
+    <a href="coordinator_students.html">Student List</a>
+    <a href="coordinator_setting.html">Settings</a>
+  </nav>
+
+  <!-- Decline pop-up: the coordinator writes the reason -->
+  <div class="modal" id="declineModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="declineTitle">
+      <h2 id="declineTitle">Decline Request</h2>
+      <p class="modal-company" id="declineFor"></p>
+      <form id="declineForm">
+        <label>Message to the student (why was it declined?)
+          <textarea name="reason" rows="4" required placeholder="Write the reason here. The student will see it and get it by email."></textarea>
+        </label>
+        <p class="form-msg" id="declineMsg" role="alert"></p>
+        <div class="modal-actions">
+          <button type="button" id="declineCancel">Cancel</button>
+          <button type="submit">Decline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/notify.js"></script>
+  <script src="js/setting.js"></script>
+  <script>
+  (function () {
+    if (typeof requireLogin === 'function' && !requireLogin('coordinator')) return;
+
+    const API_BASE = window.OJT_API_BASE || 'http://localhost:3000';
+    const session = typeof getSession === 'function' ? getSession() : null;
+    const token = (session && session.token) || '';
+
+    const tbody = document.getElementById('requestRows');
+    const notice = document.getElementById('notice');
+    const statusFilter = document.getElementById('statusFilter');
+    const searchInput = document.getElementById('searchInput');
+    const selectAllCb = document.getElementById('selectAllRequests');
+    const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+    const declineModal = document.getElementById('declineModal');
+    const declineForm = document.getElementById('declineForm');
+    const declineMsg = document.getElementById('declineMsg');
+    const declineFor = document.getElementById('declineFor');
+
+    let requests = [];
+    let pendingDeclineId = null;
+    const selectedIds = new Set();
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+    function getId(r) {
+      return String((r && (r._id || r.id)) || '');
+    }
+
+    async function apiRequest(endpoint, options = {}) {
+      const res = await fetch(API_BASE + endpoint, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false) {
+        throw new Error(data.message || `Request failed (${res.status}).`);
+      }
+      return data;
+    }
+
+    function filteredRequests() {
+      const st = statusFilter ? statusFilter.value : 'all';
+      const q = String((searchInput && searchInput.value) || '').trim().toLowerCase();
+
+      return requests.filter(r => {
+        if (st !== 'all' && String(r.status || 'pending').toLowerCase() !== st) {
+          return false;
+        }
+        if (!q) return true;
+        const hay = [
+          r.studentName,
+          r.studentId,
+          r.username,
+          r.course,
+          r.section,
+          r.company,
+          r.address,
+          r.contactPerson,
+          r.position
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function syncSelectionUI(visibleList) {
+      const visibleIds = visibleList.map(getId).filter(Boolean);
+      const selectedVisibleCount = visibleIds.filter(id => selectedIds.has(id)).length;
+
+      if (selectAllCb) {
+        selectAllCb.checked = visibleIds.length > 0 && selectedVisibleCount === visibleIds.length;
+        selectAllCb.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < visibleIds.length;
+      }
+
+      if (deleteSelectedBtn) {
+        const total = selectedIds.size;
+        deleteSelectedBtn.disabled = total === 0;
+        deleteSelectedBtn.textContent = `Delete Selected (${total})`;
+      }
+    }
+
+    function renderTable() {
+      const list = filteredRequests();
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="empty-cell">No student company requests found.</td></tr>';
+        syncSelectionUI([]);
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => {
+        const id = getId(r);
+        const checked = selectedIds.has(id) ? 'checked' : '';
+        const status = String(r.status || 'pending').toLowerCase();
+        const courseSec = [r.course, r.section].filter(Boolean).join(' - ');
+
+        const actionHtml = status === 'pending'
+          ? `<button type="button" class="btn-approve" data-approve="${esc(id)}">Approve</button>
+             <button type="button" class="btn-decline" data-decline="${esc(id)}">Decline</button>`
+          : `<span class="decided-text">${esc(status)}${r.reason ? ': ' + esc(r.reason) : ''}</span>`;
+
+        return `
+          <tr>
+            <td><input type="checkbox" data-select="${esc(id)}" ${checked} aria-label="Select request"></td>
+            <td><strong>${esc(r.studentName || r.username)}</strong><br><small>${esc(r.studentId || '')}</small></td>
+            <td>${esc(courseSec)}</td>
+            <td><strong>${esc(r.company)}</strong></td>
+            <td>${esc(r.address)}</td>
+            <td>${esc(r.contactPerson || '')}</td>
+            <td>${esc(r.position || '')}</td>
+            <td>${esc(r.contactNumber || '')}</td>
+            <td><span class="badge ${esc(status)}">${esc(status.toUpperCase())}</span></td>
+            <td>${actionHtml}</td>
+          </tr>`;
+      }).join('');
+
+      syncSelectionUI(list);
+    }
+
+    async function loadRequests() {
+      const data = await apiRequest('/api/coordinator/requests', { cache: 'no-store' });
+      requests = Array.isArray(data.requests) ? data.requests : [];
+      const validIds = new Set(requests.map(getId));
+      Array.from(selectedIds).forEach(id => {
+        if (!validIds.has(id)) selectedIds.delete(id);
+      });
+      renderTable();
+      document.body.dataset.ready = '1';
+    }
+
+    async function decideRequest(id, status, reason = '') {
+      await apiRequest(`/api/coordinator/requests/${encodeURIComponent(id)}/decide`, {
+        method: 'PUT',
+        body: JSON.stringify({ status, reason })
+      });
+      notice.textContent = `Request ${status}.`;
+      await loadRequests();
+    }
+
+    async function deleteRequests(ids) {
+      for (const id of ids) {
+        await apiRequest(`/api/coordinator/requests/${encodeURIComponent(id)}`, {
+          method: 'DELETE'
+        });
+        selectedIds.delete(id);
+      }
+      notice.textContent = `${ids.length} request${ids.length === 1 ? '' : 's'} deleted.`;
+      await loadRequests();
+    }
+
+    selectAllCb?.addEventListener('change', () => {
+      const visible = filteredRequests();
+      if (selectAllCb.checked) {
+        visible.forEach(r => {
+          const id = getId(r);
+          if (id) selectedIds.add(id);
+        });
+      } else {
+        visible.forEach(r => selectedIds.delete(getId(r)));
+      }
+      renderTable();
+    });
+
+    tbody.addEventListener('change', e => {
+      const cb = e.target.closest('[data-select]');
+      if (!cb) return;
+      if (cb.checked) selectedIds.add(cb.dataset.select);
+      else selectedIds.delete(cb.dataset.select);
+      syncSelectionUI(filteredRequests());
+    });
+
+    deleteSelectedBtn?.addEventListener('click', async () => {
+      const ids = Array.from(selectedIds);
+      if (!ids.length) return;
+      if (!confirm(`Delete ${ids.length} selected request${ids.length === 1 ? '' : 's'}?`)) return;
+      deleteSelectedBtn.disabled = true;
+      try {
+        await deleteRequests(ids);
+      } catch (err) {
+        notice.textContent = err.message;
+        deleteSelectedBtn.disabled = false;
+      }
+    });
+
+    tbody.addEventListener('click', async e => {
+      const approveBtn = e.target.closest('[data-approve]');
+      const declineBtn = e.target.closest('[data-decline]');
+
+      if (approveBtn) {
+        const id = approveBtn.dataset.approve;
+        approveBtn.disabled = true;
+        try {
+          await decideRequest(id, 'approved');
+        } catch (err) {
+          notice.textContent = err.message;
+          approveBtn.disabled = false;
+        }
+        return;
+      }
+
+      if (declineBtn) {
+        const id = declineBtn.dataset.decline;
+        const item = requests.find(r => getId(r) === id);
+        pendingDeclineId = id;
+        declineFor.textContent = item ? `${item.company} — ${item.studentName || item.username}` : '';
+        declineMsg.textContent = '';
+        declineForm.reset();
+        declineModal.hidden = false;
+        declineForm.elements.reason.focus();
+      }
+    });
+
+    declineForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!pendingDeclineId) return;
+      const reason = String(declineForm.elements.reason.value || '').trim();
+      if (reason.length < 5) {
+        declineMsg.textContent = 'Please enter at least 5 characters.';
+        return;
+      }
+      const submitBtn = declineForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        await decideRequest(pendingDeclineId, 'declined', reason);
+        declineModal.hidden = true;
+        pendingDeclineId = null;
+      } catch (err) {
+        declineMsg.textContent = err.message;
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('declineCancel').addEventListener('click', () => {
+      declineModal.hidden = true;
+      pendingDeclineId = null;
+    });
+
+    statusFilter?.addEventListener('change', renderTable);
+    searchInput?.addEventListener('input', renderTable);
+
+    loadRequests().catch(err => {
+      console.error('LOAD COORDINATOR REQUESTS ERROR:', err);
+      tbody.innerHTML = `<tr><td colspan="10" class="empty-cell">${esc(err.message)}</td></tr>`;
+    });
+  })();
+  </script>
+</body>
+</html>

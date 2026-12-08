@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZPPSU On-the-Job Training System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <h1 class="navbar-title">ZPPSU On-the-Job Training System</h1>
+  </header>
+
+  <main class="hero">
+    <div class="hero-logo">
+      <img src="img/logo.png" id="logo" alt="ZPPSU On-the-Job Training, Apprenticeship and Placement Office logo">
+    </div>
+
+    <div class="hero-text">
+      <h2>Web-Based OJT Company Selection and Placement Management System for Students of ZPPSU</h2>
+    </div>
+
+    <div class="hero-actions">
+      <a href="coordinator_login.html" class="btn">OJT Coordinator</a>
+      <a href="student_login.html" class="btn">OJT Student</a>
+      <a href="admin_login.html" class="btn admin-btn" id="adminBtn">Admin Login</a>
+    </div>
+  </main>
+
+  <script>
+    // Slide the page out first, then open the login page
+    document.querySelectorAll('.hero-actions .btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        document.body.classList.add('leaving');
+        setTimeout(() => { window.location.href = btn.href; }, 450);
+      });
+    });
+
+    // secret: click the logo 5 times (each click within 1.5 seconds of the last one)
+    // and the Admin Login button shows up
+    let clicks = 0;
+    let lastClick = 0;
+    document.getElementById('logo').addEventListener('click', () => {
+      const now = Date.now();
+      clicks = (now - lastClick < 1500) ? clicks + 1 : 1;
+      lastClick = now;
+      if (clicks >= 5) {
+        document.getElementById('adminBtn').classList.add('show');   // slides up under the other buttons
+        clicks = 0;
+      }
+    });
+  </script>
+</body>
+</html>

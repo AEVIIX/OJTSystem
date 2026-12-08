@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student List | ZPPSU OJT System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/coordinator_students.css">
+
+  <style>
+    .manual-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.55);
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .manual-modal.show {
+      display: flex;
+    }
+
+    .manual-modal-content {
+      background: #fff;
+      width: 100%;
+      max-width: 650px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 25px;
+      box-shadow: 0 10px 35px rgba(0,0,0,.2);
+    }
+
+    .manual-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .manual-modal-header h2 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .manual-close {
+      border: none;
+      background: transparent;
+      font-size: 27px;
+      cursor: pointer;
+      color: #555;
+    }
+
+    .manual-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .manual-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .manual-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .manual-field label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .manual-field input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 12px;
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .manual-field input:focus {
+      outline: none;
+      border-color: #176b50;
+    }
+
+    .manual-note {
+      background: #f1f7f4;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin: 16px 0;
+      color: #315b49;
+    }
+
+    .manual-form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .manual-cancel {
+      border: 1px solid #ccc;
+      background: #fff;
+      padding: 10px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .manual-save {
+      border: none;
+      background: #176b50;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .manual-save:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    #manualMsg {
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .manual-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .manual-field.full {
+        grid-column: auto;
+      }
+
+      .manual-modal-content {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body data-role="coordinator">
+
+  <header class="welcome">
+    <div class="avatar" role="img" aria-label="Profile photo"></div>
+    <p class="welcome-text">
+      Welcome<br>
+      <span id="userName">Coordinator FullName</span>
+    </p>
+    <div class="course-tag" id="courseTag" hidden>
+      <small>Course</small>
+      <strong id="courseName"></strong>
+    </div>
+  </header>
+
+  <main>
+
+    <div class="page-head">
+      <h1 class="page-title" id="pageTitle">Student List</h1>
+      <p class="page-summary" id="countLine"></p>
+    </div>
+
+    <!-- UPLOAD STUDENT LIST -->
+    <section class="panel upload-panel">
+
+      <h2>Upload Student List</h2>
+
+      <p class="hint">
+        Upload one CSV or Excel file and you are done. Students do
+        <b>not</b> create accounts. They log in with their
+        <b>Student ID</b> and a password made of their
+        <b>last name + birthdate (DDMMYYYY)</b>,
+        for example <b>TAN12042006</b>.
+      </p>
+
+      <p class="hint">
+        Needed columns: <b>Student ID, Last Name, First Name, Birthdate</b>.
+        Optional: Middle Name, Course, Section, Year Level, Email, Contact.
+        Rows from other courses are skipped.
+      </p>
+
+      <div class="upload-actions">
+        <button type="button" class="btn-main" id="chooseBtn">
+          Choose File (.csv, .xlsx)
+        </button>
+
+        <button type="button" class="btn-main outline" id="templateBtn">
+          Download Template
+        </button>
+
+        <button type="button" class="btn-main" id="manualAddBtn">
+          + Add Student Manually
+        </button>
+      </div>
+
+      <input type="file" id="fileInput" accept=".csv,.txt,.xlsx,.xls" hidden>
+
+      <p class="hint" id="fileName"></p>
+      <p class="msg" id="uploadMsg" role="alert"></p>
+      <div id="preview"></div>
+
+    </section>
+
+    <!-- STUDENT LIST -->
+    <section class="list-card" aria-labelledby="listTitle">
+
+      <div class="list-head">
+        <h2 id="listTitle">Enrolled Students</h2>
+
+        <input
+          type="search"
+          class="search"
+          id="search"
+          placeholder="Search ID, name or section"
+          aria-label="Search students"
+        >
+      </div>
+
+      <div class="table-wrap">
+        <table class="students">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Section</th>
+              <th>Year</th>
+              <th>Birthdate</th>
+              <th><span class="sr">Action</span></th>
+            </tr>
+          </thead>
+
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <p class="empty-note" id="emptyNote" hidden></p>
+
+      <div class="list-foot">
+        <button type="button" class="more-btn" id="moreBtn" hidden>
+          Show more
+        </button>
+
+        <button type="button" class="danger-btn" id="clearBtn">
+          Remove all students in my course
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- MANUALLY ADD STUDENT MODAL -->
+  <div
+    class="manual-modal"
+    id="manualStudentModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="manualModalTitle"
+  >
+    <div class="manual-modal-content">
+
+      <div class="manual-modal-header">
+        <h2 id="manualModalTitle">Add Student</h2>
+
+        <button
+          type="button"
+          class="manual-close"
+          id="closeManualModal"
+          aria-label="Close"
+        >&times;</button>
+      </div>
+
+      <form id="manualStudentForm">
+
+        <div class="manual-form-grid">
+
+          <div class="manual-field full">
+            <label for="manualStudentId">Student ID *</label>
+            <input
+              type="text"
+              id="manualStudentId"
+              placeholder="Example: 24-01411"
+              required
+            >
+          </div>
+
+          <div class="manual-field">
+            <label for="manualFirstName">First Name *</label>
+            <input
+              type="text"
+              id="manualFirstName"
+              placeholder="Enter first name"
+              required
+            >
+          </div>
+
+          <div class="manual-field">
+            <label for="manualLastName">Last Name *</label>
+            <input
+              type="text"
+              id="manualLastName"
+              placeholder="Enter last name"
+              required
+            >
+          </div>
+
+          <div class="manual-field">
+            <label for="manualMiddleName">Middle Name</label>
+            <input
+              type="text"
+              id="manualMiddleName"
+              placeholder="Enter middle name"
+            >
+          </div>
+
+          <div class="manual-field">
+            <label for="manualBirthdate">Birthdate *</label>
+            <input
+              type="date"
+              id="manualBirthdate"
+              required
+            >
+          </div>
+
+          <div class="manual-field">
+            <label for="manualSection">Section</label>
+            <input
+              type="text"
+              id="manualSection"
+              placeholder="Example: 2A"
+            >
+          </div>
+
+          <div class="manual-field">
+            <label for="manualYearLevel">Year Level</label>
+            <input
+              type="text"
+              id="manualYearLevel"
+              placeholder="Example: 2nd Year"
+            >
+          </div>
+
+          <div class="manual-field">
+            <label for="manualEmail">Email</label>
+            <input
+              type="email"
+              id="manualEmail"
+              placeholder="Enter email"
+            >
+          </div>
+
+          <div class="manual-field">
+            <label for="manualContact">Contact Number</label>
+            <input
+              type="text"
+              id="manualContact"
+              placeholder="Enter contact number"
+            >
+          </div>
+
+        </div>
+
+        <div class="manual-note">
+          <b>Login information:</b><br>
+          Username: Student ID<br>
+          Password: Last Name + Birthdate (DDMMYYYY)<br>
+          Course: Automatically assigned based on your coordinator account.
+        </div>
+
+        <p id="manualMsg" role="alert"></p>
+
+        <div class="manual-form-actions">
+
+          <button
+            type="button"
+            class="manual-cancel"
+            id="cancelManualBtn"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="manual-save"
+            id="saveManualBtn"
+          >
+            Save Student
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="coordinator_dash.html">Dashboard</a>
+    <a href="coordinator_request.html">Student Request</a>
+    <a href="coordinator_company.html">Manage Company</a>
+    <a href="coordinator_students.html">Student List</a>
+    <a href="coordinator_setting.html">Settings</a>
+  </nav>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/studentlist.js"></script>
+  <script src="js/setting.js"></script>
+  <script src="js/coordinator_students.js"></script>
+
+  <script>
+  (function () {
+    const titleEl = document.getElementById('pageTitle');
+    if (!titleEl) return;
+    const cleanTitle = 'Student List';
+    const enforce = () => {
+      if (titleEl.textContent !== cleanTitle) titleEl.textContent = cleanTitle;
+    };
+    enforce();
+    new MutationObserver(enforce).observe(titleEl, {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+  })();
+  </script>
+
+  <script>
+    window.addEventListener('load', async () => {
+      if (document.body.dataset.ready) return;
+
+      const files = [
+        'js/auth.js',
+        'js/data.js',
+        'js/studentlist.js',
+        'js/setting.js',
+        'js/coordinator_students.js'
+      ];
+
+      const missing = [];
+
+      for (const f of files) {
+        try {
+          const r = await fetch(f, { cache: 'no-store' });
+          if (!r.ok) missing.push(f);
+        } catch {
+          missing.push(f);
+        }
+      }
+
+      if (missing.length) {
+        document.querySelector('main').insertAdjacentHTML(
+          'afterbegin',
+          '<p class="panel">' +
+          'These files were not found: <b>' + missing.join(', ') +
+          '</b>. Put them inside your js folder, then refresh.' +
+          '</p>'
+        );
+      }
+    });
+  </script>
+
+</body>
+</html>

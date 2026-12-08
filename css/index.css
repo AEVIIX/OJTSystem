@@ -1,0 +1,222 @@
+/* ===== CHANGE COLORS HERE (applies to the whole page) ===== */
+:root {
+  --font: "Poppins", "Segoe UI", Arial, sans-serif;   /* page font */
+  --maroon: #800000;        /* navbar, buttons */
+  --maroon-dark: #5f0000;   /* button hover */
+  --white: #ffffff;         /* page background, text on maroon */
+  --text: #000000;          /* headings */
+  --focus: #f2b705;         /* keyboard focus outline */
+}
+
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--white);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 6px 14px 40px;
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+  background: var(--maroon);
+  color: var(--white);
+  border-radius: 10px;
+  padding: 18px 18px;
+}
+
+.navbar-title {
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+/* ---------- Hero (desktop layout) ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  grid-template-areas:
+    "logo text"
+    "actions actions";
+  align-items: center;
+  gap: 40px 30px;
+  max-width: 1000px;
+  margin: 50px auto 0;
+  margin-top: 80px;
+}
+
+.hero-logo {
+  grid-area: logo;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-logo img {
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+}
+
+.hero-text {
+  grid-area: text;
+  text-align: center;
+}
+
+.hero-text h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hero-actions {
+  grid-area: actions;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-top: 85px;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  min-width: 170px;
+  text-align: center;
+  background: var(--maroon);
+  color: var(--white);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 14px 24px;
+  border-radius: 8px;
+  transition: background 0.2s ease;
+}
+
+.btn:hover {
+  background: var(--maroon-dark);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 900px) {
+  .hero {
+    margin-top: 36px;
+    gap: 30px 20px;
+  }
+
+  .hero-text h2 {
+    font-size: 1.6rem;
+  }
+}
+
+/* ---------- Mobile / Cellphone ---------- */
+@media (max-width: 600px) {
+  body {
+    padding: 6px 10px 30px;
+  }
+
+  .navbar {
+    padding: 14px;
+  }
+
+  .navbar-title {
+    font-size: 1rem;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "logo"
+      "text"
+      "actions";
+    margin-top: 30px;
+    gap: 24px;
+  }
+
+  .hero-logo img {
+    max-width: 140px;
+  }
+
+  .hero-text h2 {
+    font-size: 1.3rem;
+  }
+
+  .hero-actions {
+    width: 100%;
+    margin-top: 10px;
+    gap: 14px;
+  }
+
+  .btn {
+    width: 100%;
+    max-width: 320px;
+  }
+}
+
+/* ---------- Slide-out animation when a button is clicked ---------- */
+html, body {
+  overflow-x: hidden;
+}
+
+.navbar,
+.hero {
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+body.leaving .navbar,
+body.leaving .hero {
+  transform: translateX(80px);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar, .hero { transition: none; }
+}
+
+/* Admin Login button.
+   It floats under the two buttons (it takes no space), so the other buttons never move.
+   It slides up when the logo is clicked 5 times. */
+.hero-actions { position: relative; }
+
+.btn.admin-btn {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 20px;
+  padding: 12px 24px;
+  background: var(--white);
+  color: var(--maroon);
+  border: 2px solid var(--maroon);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+  transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s, background 0.2s ease, color 0.2s ease;
+}
+
+.btn.admin-btn.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.btn.admin-btn:hover { background: var(--maroon); color: var(--white); }
+
+/* the logo is not a visible button: no hand cursor, no text selecting, no double-tap zoom */
+.hero-logo img { user-select: none; -webkit-user-drag: none; touch-action: manipulation; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.admin-btn { transition: none; }
+}

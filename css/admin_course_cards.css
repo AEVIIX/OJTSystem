@@ -1,0 +1,104 @@
+.course-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.course-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 165px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 9px;
+
+  background: #800000;
+  color: #f2b705;
+  border: 2px solid transparent;
+  border-radius: 14px;
+
+  font-family: "Poppins", sans-serif;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.course-card strong {
+  display: block;
+  width: 100%;
+  min-width: 0;
+
+  color: #f2b705;
+  font-size: 1rem !important;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.course-card span {
+  display: block;
+  width: 100%;
+  min-width: 0;
+
+  color: #f2b705;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.course-card small {
+  display: block;
+  width: 100%;
+  min-width: 0;
+
+  color: #f2b705;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.5;
+  opacity: 1;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.course-card:hover {
+  background: #5f0000;
+  border-color: #f2b705;
+  transform: translateY(-3px);
+}
+
+.course-card:focus-visible {
+  outline: 3px solid #f2b705;
+  outline-offset: 3px;
+}
+
+@media (max-width: 850px) {
+  .course-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .course-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .course-card {
+    min-height: 135px;
+    padding: 18px;
+  }
+}

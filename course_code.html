@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Codes | ZPPSU OJT System</title>
+    <link rel="stylesheet" href="css/course_codes.css">
+</head>
+<body>
+
+    <header class="page-header">
+        <h2>COURSE CODE MANAGEMENT</h2>
+        <p>Manage the course codes used for coordinator registration.</p>
+    </header>
+
+    <main class="container">
+
+        <section class="upload-card">
+            <h3>Upload Course Codes</h3>
+            <p>Upload an Excel file containing the course names and their assigned codes.</p>
+
+            <form id="uploadForm">
+                <input
+                    type="file"
+                    id="excelFile"
+                    accept=".xlsx,.xls"
+                    required
+                >
+
+                <button type="submit" id="uploadButton">
+                    UPLOAD EXCEL FILE
+                </button>
+            </form>
+
+            <p id="uploadMessage"></p>
+        </section>
+
+        <section class="list-card">
+            <div class="list-header">
+                <h3>Course Code List</h3>
+                <button type="button" id="refreshButton">REFRESH</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>COURSE</th>
+                            <th>COURSE CODE</th>
+                            <th>DATE ADDED / UPDATED</th>
+                        </tr>
+                    </thead>
+                    <tbody id="courseTable">
+                        <tr>
+                            <td colspan="3">Loading course codes...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/course_codes.js"></script>
+</body>
+</html>
