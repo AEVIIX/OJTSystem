@@ -274,7 +274,7 @@
   (function () {
     if (typeof requireLogin === 'function' && !requireLogin('admin')) return;
 
-    const API_BASE = window.OJT_API_BASE || 'http://localhost:3000';
+    const API_BASE = window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app';
     const session = typeof getSession === 'function' ? getSession() : null;
     const token = (typeof adminGetToken === 'function' ? adminGetToken() : '') ||
       sessionStorage.getItem('ojt_admin_token') ||

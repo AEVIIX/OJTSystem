@@ -63,7 +63,7 @@ function companyStateHTML(c) {
 function companyToolsResolveTokenAndBase() {
   const session = typeof getSession === 'function' ? getSession() : null;
   const isAdmin = document.body?.dataset?.role === 'admin' || session?.role === 'admin';
-  const apiBase = window.OJT_API_BASE || (isAdmin && typeof ADMIN_API === 'string' ? ADMIN_API.replace(/\/api$/, '') : 'http://localhost:3000');
+  const apiBase = window.OJT_API_BASE || (isAdmin && typeof ADMIN_API === 'string' ? ADMIN_API.replace(/\/api$/, '') : 'https://ojtsystem-backend.vercel.app');
   const token = isAdmin
     ? (typeof adminGetToken === 'function' ? adminGetToken() : (sessionStorage.getItem('ojt_admin_token') || session?.token || ''))
     : (session?.token || '');

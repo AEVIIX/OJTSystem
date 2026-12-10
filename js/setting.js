@@ -397,7 +397,7 @@ body.no-nav #siteNav { display: none; }
   }
 
   async function syncProfileFromServer() {
-    const API_BASE = window.OJT_API_BASE || 'http://localhost:3000';
+    const API_BASE = window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app';
     const acc = getAccount();
     if (!acc || !acc.token) return;
     if (!['student', 'coordinator', 'admin'].includes(role)) return;
@@ -419,7 +419,7 @@ body.no-nav #siteNav { display: none; }
   }
 
   async function applyProfile(changes) {
-    const API_BASE = window.OJT_API_BASE || 'http://localhost:3000';
+    const API_BASE = window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app';
     const acc = getAccount();
     if (!acc) return 'You are not logged in.';
 

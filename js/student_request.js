@@ -14,7 +14,7 @@
     (typeof getApiBase === 'function' && getApiBase()) ||
     window.OJT_API_BASE ||
     window.API_BASE ||
-    'http://localhost:3000';
+    'https://ojtsystem-backend.vercel.app';
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

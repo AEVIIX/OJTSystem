@@ -16,7 +16,7 @@ function readJSON(key, fallback) {
 function getApiBase() {
   if (typeof API_BASE !== 'undefined' && API_BASE) return API_BASE;
   if (typeof window !== 'undefined' && window.API_BASE) return window.API_BASE;
-  return 'http://localhost:3000';
+  return 'https://ojtsystem-backend.vercel.app';
 }
 
 function getAuthToken() {

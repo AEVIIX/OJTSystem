@@ -1,4 +1,4 @@
-const ADMIN_API = (window.OJT_API_BASE || 'http://localhost:3000') + '/api';
+const ADMIN_API = (window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app') + '/api';
 
 let adminCourseCatalog = [];
 let adminAssignedCourses = [];

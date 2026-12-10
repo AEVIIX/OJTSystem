@@ -6,7 +6,7 @@
   const title = document.getElementById('pageTitle');
   const summary = document.getElementById('summary');
 
-  const API_BASE = window.OJT_API_BASE || 'http://localhost:3000';
+  const API_BASE = window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app';
   const STUDENTS_API = `${API_BASE}/api/admin/students`;
   const COMPANIES_API = `${API_BASE}/api/admin/companies`;
 

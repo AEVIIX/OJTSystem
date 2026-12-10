@@ -111,7 +111,7 @@
   (function () {
     if (typeof requireLogin === 'function' && !requireLogin('coordinator')) return;
 
-    const API_BASE = window.OJT_API_BASE || 'http://localhost:3000';
+    const API_BASE = window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app';
     const session = typeof getSession === 'function' ? getSession() : null;
     const token = (session && session.token) || '';
 

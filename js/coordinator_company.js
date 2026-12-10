@@ -1,4 +1,3 @@
-// only a logged-in coordinator may see this page
 if (typeof requireLogin === 'function' && !requireLogin('coordinator')) throw new Error('Not logged in');
 
 (function () {
@@ -16,7 +15,7 @@ if (typeof requireLogin === 'function' && !requireLogin('coordinator')) throw ne
     throw new Error('js/company_tools.js is missing');
   }
 
-  const API_BASE = window.OJT_API_BASE || 'http://localhost:3000';
+  const API_BASE = window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app';
   const session = typeof getSession === 'function' ? getSession() : null;
   const course = typeof myCourse === 'function' ? myCourse() : (session?.course || '');
 

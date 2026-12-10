@@ -35,7 +35,7 @@
       return fail('Your coordinator session has expired. Please log in again.');
     }
 
-    const API_BASE = window.OJT_API_BASE || window.API_BASE || 'http://localhost:3000';
+    const API_BASE = window.OJT_API_BASE || window.API_BASE || 'https://ojtsystem-backend.vercel.app';
     const $ = id => document.getElementById(id);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

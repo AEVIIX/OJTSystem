@@ -1,3 +1,5 @@
+window.OJT_API_BASE = window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app';
+
 const SESSION_KEY = 'ojt_session';
 
 const COURSE_NAMES = {

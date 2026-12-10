@@ -34,7 +34,7 @@
     const ojtSettings = window.ojtSettings;
     if (!ojtSettings) return fail('js/setting.js was not found or is old.');
 
-    const API_BASE = (typeof getApiBase === 'function' ? getApiBase() : '') || window.OJT_API_BASE || window.API_BASE || 'http://localhost:3000';
+    const API_BASE = (typeof getApiBase === 'function' ? getApiBase() : '') || window.OJT_API_BASE || window.API_BASE || 'https://ojtsystem-backend.vercel.app';
     const isStudent = role === 'student';
     const getToken = () => (typeof getAuthToken === 'function' && getAuthToken()) || acc.token || '';
     const hasServerProfile = ['student', 'coordinator', 'admin'].includes(role) && Boolean(getToken());

@@ -171,7 +171,6 @@
               <th>Position</th>
               <th>Contact Number</th>
               <th>Status</th>
-              <th>Action</th>
             </tr>
           </thead>
           <tbody id="requestRows"></tbody>
@@ -191,23 +190,6 @@
     <a href="admin_setting.html">Settings</a>
   </nav>
 
-  <div class="modal" id="declineModal" hidden>
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="declineTitle">
-      <h2 id="declineTitle">Decline Request</h2>
-      <p class="modal-company" id="declineFor"></p>
-      <form id="declineForm">
-        <label>Message to the student (why was it declined?)
-          <textarea name="reason" rows="4" required placeholder="Write the reason here. The student will see it and get it by email."></textarea>
-        </label>
-        <p class="form-msg" id="declineMsg" role="alert"></p>
-        <div class="modal-actions">
-          <button type="button" id="declineCancel">Cancel</button>
-          <button type="submit">Decline</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script src="js/auth.js"></script>
   <script src="js/data.js"></script>
   <script src="js/notify.js"></script>
@@ -217,7 +199,7 @@
   (function () {
     if (typeof requireLogin === 'function' && !requireLogin('admin')) return;
 
-    const API_BASE = window.OJT_API_BASE || 'http://localhost:3000';
+    const API_BASE = window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app';
     const session = typeof getSession === 'function' ? getSession() : null;
     const token = (typeof adminGetToken === 'function' ? adminGetToken() : '') ||
       sessionStorage.getItem('ojt_admin_token') ||
@@ -236,15 +218,10 @@
     const searchInput = document.getElementById('searchInput');
     const selectAllCb = document.getElementById('selectAllRequests');
     const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
-    const declineModal = document.getElementById('declineModal');
-    const declineForm = document.getElementById('declineForm');
-    const declineMsg = document.getElementById('declineMsg');
-    const declineFor = document.getElementById('declineFor');
 
     let allRequests = [];
     let coursesList = [];
     let selectedCourse = '';
-    let pendingDeclineId = null;
     const selectedIds = new Set();
 
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch =>
@@ -443,7 +420,7 @@
       summary.textContent = `${list.length} request${list.length === 1 ? '' : 's'} in ${selectedCourse}`;
 
       if (!list.length) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="10" class="empty-cell">No student company requests found for this course.</td></tr>';
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="9" class="empty-cell">No student company requests found for this course.</td></tr>';
         syncSelectionUI([]);
         return;
       }
@@ -453,11 +430,7 @@
         const checked = selectedIds.has(id) ? 'checked' : '';
         const status = String(r.status || 'pending').toLowerCase();
         const courseSec = formatCourseSection(r);
-
-        const actionHtml = status === 'pending'
-          ? `<button type="button" class="btn-approve" data-approve="${esc(id)}">Approve</button>
-             <button type="button" class="btn-decline" data-decline="${esc(id)}">Decline</button>`
-          : `<span class="decided-text">${esc(status)}${r.reason ? ': ' + esc(r.reason) : ''}</span>`;
+        const reasonNote = r.reason ? `<br><small class="decided-text">${esc(r.reason)}</small>` : '';
 
         return `
           <tr>
@@ -469,8 +442,7 @@
             <td>${esc(r.contactPerson || '')}</td>
             <td>${esc(r.position || '')}</td>
             <td>${esc(r.contactNumber || '')}</td>
-            <td><span class="badge ${esc(status)}">${esc(status.toUpperCase())}</span></td>
-            <td>${actionHtml}</td>
+            <td><span class="badge ${esc(status)}">${esc(status.toUpperCase())}</span>${reasonNote}</td>
           </tr>`;
       }).join('');
 
@@ -495,15 +467,6 @@
         showCoursesView();
       }
       document.body.dataset.ready = '1';
-    }
-
-    async function decideRequest(id, status, reason = '') {
-      await apiRequest(`/api/admin/requests/${encodeURIComponent(id)}/decide`, {
-        method: 'PUT',
-        body: JSON.stringify({ status, reason })
-      });
-      notice.textContent = `Request ${status}.`;
-      await loadData();
     }
 
     async function deleteRequests(ids) {
@@ -563,60 +526,6 @@
         notice.textContent = err.message;
         deleteSelectedBtn.disabled = false;
       }
-    });
-
-    tbody.addEventListener('click', async e => {
-      const approveBtn = e.target.closest('[data-approve]');
-      const declineBtn = e.target.closest('[data-decline]');
-
-      if (approveBtn) {
-        const id = approveBtn.dataset.approve;
-        approveBtn.disabled = true;
-        try {
-          await decideRequest(id, 'approved');
-        } catch (err) {
-          notice.textContent = err.message;
-          approveBtn.disabled = false;
-        }
-        return;
-      }
-
-      if (declineBtn) {
-        const id = declineBtn.dataset.decline;
-        const item = allRequests.find(r => getId(r) === id);
-        pendingDeclineId = id;
-        declineFor.textContent = item ? `${item.company} — ${item.studentName || item.username}` : '';
-        declineMsg.textContent = '';
-        declineForm.reset();
-        declineModal.hidden = false;
-        declineForm.elements.reason.focus();
-      }
-    });
-
-    declineForm.addEventListener('submit', async e => {
-      e.preventDefault();
-      if (!pendingDeclineId) return;
-      const reason = String(declineForm.elements.reason.value || '').trim();
-      if (reason.length < 5) {
-        declineMsg.textContent = 'Please enter at least 5 characters.';
-        return;
-      }
-      const submitBtn = declineForm.querySelector('button[type="submit"]');
-      if (submitBtn) submitBtn.disabled = true;
-      try {
-        await decideRequest(pendingDeclineId, 'declined', reason);
-        declineModal.hidden = true;
-        pendingDeclineId = null;
-      } catch (err) {
-        declineMsg.textContent = err.message;
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
-      }
-    });
-
-    document.getElementById('declineCancel').addEventListener('click', () => {
-      declineModal.hidden = true;
-      pendingDeclineId = null;
     });
 
     statusFilter?.addEventListener('change', renderTable);

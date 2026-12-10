@@ -14,7 +14,7 @@
   const API_ROOT =
     (typeof ADMIN_API !== 'undefined' && ADMIN_API) ||
     (typeof getApiBase === 'function' && getApiBase() + '/api') ||
-    'http://localhost:3000/api';
+    'https://ojtsystem-backend.vercel.app/api';
 
   const canonCourse = typeof adminCanonicalCourse === 'function'
     ? adminCanonicalCourse

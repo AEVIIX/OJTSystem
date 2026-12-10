@@ -4,7 +4,7 @@ if (typeof requireLogin === 'function' && !requireLogin('coordinator')) throw ne
   const grid = document.getElementById('companyGrid');
   if (!grid) return;
 
-  const API_BASE = window.OJT_API_BASE || 'http://localhost:3000';
+  const API_BASE = window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app';
   const sess = typeof getSession === 'function' ? getSession() : null;
   const course = typeof myCourse === 'function' ? myCourse() : (sess?.course || '');
 

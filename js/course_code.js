@@ -1,5 +1,5 @@
 (() => {
-    const COORD_API = window.OJT_API_BASE || 'http://localhost:3000/api';
+    const COORD_API = window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app/api';
     const COORD_TOKEN_KEY = 'ojt_admin_token';
 
     const adminContent = document.getElementById('adminContent');

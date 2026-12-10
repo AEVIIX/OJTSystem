@@ -81,6 +81,9 @@
 
     <script src="js/auth.js"></script>
     <script>
+      const STUDENT_API_BASE =
+        window.OJT_API_BASE || "https://ojtsystem-backend.vercel.app";
+
       document.querySelector("form").addEventListener("submit", async (e) => {
         e.preventDefault();
 
@@ -97,7 +100,7 @@
 
         try {
           const response = await fetch(
-            "http://localhost:3000/api/student/login",
+            `${STUDENT_API_BASE}/api/student/login`,
             {
               method: "POST",
               headers: {
