@@ -2230,6 +2230,121 @@ app.delete('/api/coordinator/companies/:id', verifyCoordinator, async (req, res)
     }
 });
 
+// ======================================================
+// COMPANY REQUESTS - COORDINATOR & ADMIN
+// ======================================================
+
+app.get('/api/coordinator/requests', verifyCoordinator, async (req, res) => {
+    try {
+        const rawCourse = String(req.coordinator.course || '').trim();
+        const rawCode = String(req.coordinator.code || '').trim();
+        const matchers = [];
+
+        if (rawCourse) matchers.push({ course: coursePattern(rawCourse) });
+        if (rawCode) matchers.push({ course: coursePattern(rawCode) });
+
+        const filter = matchers.length ? { $or: matchers } : {};
+        const requests = await CompanyRequest.find(filter).sort({ createdAt: -1 });
+
+        res.json({ success: true, requests });
+    } catch (error) {
+        console.error('GET COORDINATOR REQUESTS ERROR:', error);
+        res.status(500).json({ success: false, message: 'Unable to load requests.' });
+    }
+});
+
+app.put('/api/coordinator/requests/:id/decide', verifyCoordinator, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: 'Invalid request ID.' });
+        }
+
+        const status = String(req.body.status || '').trim().toLowerCase();
+        const reason = String(req.body.reason || '').trim();
+
+        if (!['approved', 'declined'].includes(status)) {
+            return res.status(400).json({ success: false, message: 'Invalid status.' });
+        }
+
+        if (status === 'declined' && reason.length < 5) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please provide a reason of at least 5 characters.'
+            });
+        }
+
+        const requestDoc = await CompanyRequest.findById(req.params.id);
+        if (!requestDoc) {
+            return res.status(404).json({ success: false, message: 'Request not found.' });
+        }
+
+        requestDoc.status = status;
+        requestDoc.reason = status === 'declined' ? reason : '';
+        requestDoc.decidedAt = new Date();
+        requestDoc.decidedBy = req.coordinator._id;
+        await requestDoc.save();
+
+        if (typeof sendRequestDecisionEmail === 'function') {
+            try {
+                await sendRequestDecisionEmail(requestDoc);
+            } catch (mailErr) {
+                console.warn('REQUEST DECISION EMAIL WARNING:', mailErr.message);
+            }
+        }
+
+        res.json({ success: true, request: requestDoc });
+    } catch (error) {
+        console.error('DECIDE REQUEST ERROR:', error);
+        res.status(500).json({ success: false, message: 'Unable to update request.' });
+    }
+});
+
+app.delete('/api/coordinator/requests/:id', verifyCoordinator, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: 'Invalid request ID.' });
+        }
+
+        const deleted = await CompanyRequest.findByIdAndDelete(req.params.id);
+        if (!deleted) {
+            return res.status(404).json({ success: false, message: 'Request not found.' });
+        }
+
+        res.json({ success: true, message: 'Request deleted.' });
+    } catch (error) {
+        console.error('DELETE COORDINATOR REQUEST ERROR:', error);
+        res.status(500).json({ success: false, message: 'Unable to delete request.' });
+    }
+});
+
+app.get('/api/admin/requests', verifyAdmin, async (req, res) => {
+    try {
+        const requests = await CompanyRequest.find({}).sort({ createdAt: -1 });
+        res.json({ success: true, requests });
+    } catch (error) {
+        console.error('GET ADMIN REQUESTS ERROR:', error);
+        res.status(500).json({ success: false, message: 'Unable to load requests.' });
+    }
+});
+
+app.delete('/api/admin/requests/:id', verifyAdmin, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: 'Invalid request ID.' });
+        }
+
+        const deleted = await CompanyRequest.findByIdAndDelete(req.params.id);
+        if (!deleted) {
+            return res.status(404).json({ success: false, message: 'Request not found.' });
+        }
+
+        res.json({ success: true, message: 'Request deleted.' });
+    } catch (error) {
+        console.error('DELETE ADMIN REQUEST ERROR:', error);
+        res.status(500).json({ success: false, message: 'Unable to delete request.' });
+    }
+});
+
 if (require.main === module) {
     const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => {
