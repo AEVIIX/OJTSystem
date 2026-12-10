@@ -23,12 +23,61 @@ const Company = require(path.join(__dirname, 'models', 'Company.js'));
 const CompanyRequest = require(path.join(__dirname, 'models', 'CompanyRequest.js'));
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+    console.warn('WARNING: JWT_SECRET is missing from environment variables.');
+}
 
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Reuse the MongoDB connection between Vercel serverless invocations.
+let cached = global.mongoose;
+
+if (!cached) {
+    cached = global.mongoose = {
+        conn: null,
+        promise: null
+    };
+}
+
+async function connectDB() {
+    if (cached.conn && mongoose.connection.readyState === 1) {
+        return cached.conn;
+    }
+
+    if (!process.env.MONGO_URI) {
+        throw new Error('MONGO_URI is missing from environment variables.');
+    }
+
+    if (!cached.promise || mongoose.connection.readyState === 0) {
+        cached.promise = mongoose.connect(process.env.MONGO_URI)
+            .then(connection => connection)
+            .catch(error => {
+                cached.promise = null;
+                throw error;
+            });
+    }
+
+    cached.conn = await cached.promise;
+    return cached.conn;
+}
+
+// Connect to MongoDB before handling API requests.
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error('MONGODB CONNECTION ERROR:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Database connection failed.'
+        });
+    }
+});
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -75,9 +124,21 @@ function createStudentPassword(lastName, birthdate) {
 }
 
 function createToken(payload) {
+    if (!JWT_SECRET) {
+        throw new Error('JWT_SECRET is missing from environment variables.');
+    }
+
     return jwt.sign(payload, JWT_SECRET, {
         expiresIn: '1d'
     });
+}
+
+function verifyToken(token) {
+    if (!JWT_SECRET) {
+        throw new Error('JWT_SECRET is missing from environment variables.');
+    }
+
+    return jwt.verify(token, JWT_SECRET);
 }
 
 function verifyAdmin(req, res, next) {
@@ -93,7 +154,7 @@ function verifyAdmin(req, res, next) {
     const token = authHeader.split(' ')[1];
 
     try {
-        const decoded = jwt.verify(token, JWT_SECRET);
+        const decoded = verifyToken(token);
 
         if (decoded.role !== 'admin') {
             return res.status(403).json({
@@ -125,7 +186,7 @@ async function verifyCoordinator(req, res, next) {
 
     try {
         const token = authHeader.split(' ')[1];
-        const decoded = jwt.verify(token, JWT_SECRET);
+        const decoded = verifyToken(token);
 
         if (decoded.role !== 'coordinator' || !decoded.id) {
             return res.status(403).json({
@@ -168,7 +229,7 @@ async function verifyStudent(req, res, next) {
 
     try {
         const token = authHeader.split(' ')[1];
-        const decoded = jwt.verify(token, JWT_SECRET);
+        const decoded = verifyToken(token);
 
         if (decoded.role !== 'student' || !decoded.id) {
             return res.status(403).json({
@@ -1053,6 +1114,7 @@ app.get(
     ['/api/course-codes', '/api/admin/course-codes', '/api/coursecodes'],
     verifyAdmin,
     async (req, res) => {
+
         try {
             const courseCodes = await CourseCode.find()
                 .sort({ course: 1 });
@@ -1147,6 +1209,7 @@ app.put(
                 _id: { $ne: id },
                 course
             });
+
             if (duplicateCourse) {
                 return res.status(409).json({
                     success: false,
@@ -1158,6 +1221,7 @@ app.put(
                 _id: { $ne: id },
                 code
             });
+
             if (duplicateCode) {
                 return res.status(409).json({
                     success: false,
@@ -1192,6 +1256,7 @@ app.put(
                 message: 'Course code updated successfully.',
                 courseCode
             });
+
         } catch (error) {
             duplicateError(res, error);
         }
@@ -1849,7 +1914,6 @@ app.post(
                     message: 'Please enter a valid birthdate.'
                 });
             }
-
             const existing = await Student.findOne({
                 $or: [
                     { studentId: id },
@@ -2158,557 +2222,11 @@ app.delete('/api/coordinator/companies/:id', verifyCoordinator, async (req, res)
     }
 });
 
-app.get('/api/admin/companies', verifyAdmin, async (req, res) => {
-    try {
-        const filter = {};
-        if (req.query.course) {
-            filter.course = normalizeCourse(req.query.course);
-        }
-
-        const companies = await Company.find(filter)
-            .populate('coordinator', 'name username course code')
-            .sort({ course: 1, createdAt: -1 });
-
-        res.json({ success: true, companies });
-    } catch (error) {
-        console.error('GET ADMIN COMPANIES ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to load companies.' });
-    }
-});
-
-app.post('/api/admin/companies', verifyAdmin, async (req, res) => {
-    try {
-        const name = String(req.body.name || '').trim();
-        const details = String(req.body.details || '').trim();
-        const slots = parseInt(req.body.slots, 10);
-        const course = normalizeCourse(req.body.course);
-
-        if (!name || !details || !course || Number.isNaN(slots) || slots < 1) {
-            return res.status(400).json({
-                success: false,
-                message: 'Company name, details, course, and valid slots are required.'
-            });
-        }
-
-        const coord = await Coordinator.findOne({ course }).select('_id');
-        const company = await Company.create({
-            name,
-            details,
-            slots,
-            course,
-            coordinator: coord ? coord._id : null,
-            closed: Boolean(req.body.closed),
-            closesAt: String(req.body.closesAt || '').trim()
-        });
-
-        res.status(201).json({ success: true, company });
-    } catch (error) {
-        console.error('CREATE ADMIN COMPANY ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to add company.' });
-    }
-});
-
-app.put('/api/admin/companies/:id', verifyAdmin, async (req, res) => {
-    try {
-        const company = await Company.findById(req.params.id);
-        if (!company) {
-            return res.status(404).json({ success: false, message: 'Company not found.' });
-        }
-
-        const taken = (company.selections || []).length;
-
-        if (req.body.slots !== undefined) {
-            const slots = parseInt(req.body.slots, 10);
-            if (Number.isNaN(slots) || slots < 1 || slots < taken) {
-                return res.status(400).json({
-                    success: false,
-                    message: `Slots must be at least ${Math.max(1, taken)}.`
-                });
-            }
-            company.slots = slots;
-        }
-
-        if (req.body.course !== undefined) {
-            const nextCourse = normalizeCourse(req.body.course);
-            if (taken > 0 && nextCourse !== normalizeCourse(company.course)) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'Students already chose this company, so it cannot move to another course.'
-                });
-            }
-            company.course = nextCourse;
-            const coord = await Coordinator.findOne({ course: nextCourse }).select('_id');
-            company.coordinator = coord ? coord._id : null;
-        }
-
-        if (req.body.name !== undefined) company.name = String(req.body.name).trim();
-        if (req.body.details !== undefined) company.details = String(req.body.details).trim();
-        if (req.body.closed !== undefined) company.closed = Boolean(req.body.closed);
-        if (req.body.closesAt !== undefined) company.closesAt = String(req.body.closesAt || '').trim();
-
-        await company.save();
-        res.json({ success: true, company });
-    } catch (error) {
-        console.error('UPDATE ADMIN COMPANY ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to update company.' });
-    }
-});
-
-app.delete('/api/admin/companies/:id', verifyAdmin, async (req, res) => {
-    try {
-        const company = await Company.findByIdAndDelete(req.params.id);
-        if (!company) {
-            return res.status(404).json({ success: false, message: 'Company not found.' });
-        }
-        res.json({ success: true, message: 'Company deleted successfully.' });
-    } catch (error) {
-        console.error('DELETE ADMIN COMPANY ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to delete company.' });
-    }
-});
-
-app.post('/api/admin/companies/:id/copy', verifyAdmin, async (req, res) => {
-    try {
-        const source = await Company.findById(req.params.id);
-        if (!source) {
-            return res.status(404).json({ success: false, message: 'Source company not found.' });
-        }
-
-        const targetCourses = Array.isArray(req.body.courses)
-            ? [...new Set(req.body.courses.map(normalizeCourse).filter(Boolean))]
-            : [];
-
-        if (!targetCourses.length) {
-            return res.status(400).json({ success: false, message: 'Select at least one course.' });
-        }
-
-        const added = [];
-        for (const code of targetCourses) {
-            if (code === normalizeCourse(source.course)) continue;
-            const exists = await Company.findOne({
-                course: code,
-                name: new RegExp(`^${source.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
-            });
-            if (exists) continue;
-
-            const coord = await Coordinator.findOne({ course: code }).select('_id');
-            await Company.create({
-                name: source.name,
-                details: source.details,
-                slots: source.slots,
-                course: code,
-                coordinator: coord ? coord._id : null,
-                closed: Boolean(source.closed),
-                closesAt: source.closesAt || ''
-            });
-            added.push(code);
-        }
-
-        if (!added.length) {
-            return res.status(409).json({ success: false, message: 'Those courses already have this company.' });
-        }
-
-        res.json({ success: true, added });
-    } catch (error) {
-        console.error('COPY ADMIN COMPANY ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to copy company.' });
-    }
-});
-
-// ======================================================
-// COMPANY REQUESTS - STUDENT, COORDINATOR & ADMIN
-// ======================================================
-
-app.get('/api/student/requests', verifyStudent, async (req, res) => {
-    try {
-        const requests = await CompanyRequest.find({
-            username: req.student.username
-        }).sort({ createdAt: -1 });
-
-        res.json({ success: true, requests });
-    } catch (error) {
-        console.error('GET STUDENT REQUESTS ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to load requests.' });
-    }
-});
-
-app.post('/api/student/requests', verifyStudent, async (req, res) => {
-    try {
-        const company = String(req.body.company || '').trim();
-        const address = String(req.body.address || '').trim();
-        const contactPerson = String(req.body.contactPerson || '').trim();
-        const position = String(req.body.position || '').trim();
-        const contactNumber = String(req.body.contactNumber || '').trim();
-        const studentEmail = String(req.body.studentEmail || req.student.email || '').trim();
-        const course = normalizeCourse(req.body.course || req.student.course || '');
-        const section = String(req.body.section || req.student.section || '').trim();
-        const studentName = String(
-            req.body.studentName ||
-            [req.student.firstName, req.student.lastName].filter(Boolean).join(' ') ||
-            req.student.username
-        ).trim();
-
-        if (!studentEmail) {
-            return res.status(400).json({
-                success: false,
-                message: 'Please add your email in Account Settings first, so we can reply to you.'
-            });
-        }
-
-        if (!company || !address || !contactPerson || !contactNumber) {
-            return res.status(400).json({
-                success: false,
-                message: 'Please complete all company request fields.'
-            });
-        }
-
-        const cleanComp = company.replace(/\s+/g, ' ').toLowerCase();
-        const allCompanies = course ? await Company.find({ course }) : await Company.find();
-        if (allCompanies.some(c => String(c.name || '').trim().replace(/\s+/g, ' ').toLowerCase() === cleanComp)) {
-            return res.status(409).json({
-                success: false,
-                message: 'That company is already on the list.'
-            });
-        }
-
-        const studentReqs = await CompanyRequest.find({
-            username: req.student.username,
-            status: 'pending'
-        });
-        if (studentReqs.some(r => String(r.company || '').trim().replace(/\s+/g, ' ').toLowerCase() === cleanComp)) {
-            return res.status(409).json({
-                success: false,
-                message: 'You already sent a request for this company. Please wait for the coordinator.'
-            });
-        }
-
-        const created = await CompanyRequest.create({
-            studentId: req.student.studentId || req.student.username,
-            username: req.student.username,
-            studentName,
-            studentEmail,
-            course,
-            section,
-            company,
-            address,
-            contactPerson,
-            position,
-            contactNumber,
-            status: 'pending',
-            reason: '',
-            decidedAt: null,
-            decidedBy: '',
-            createdAt: Date.now()
-        });
-
-        res.status(201).json({ success: true, request: created });
-    } catch (error) {
-        console.error('CREATE STUDENT REQUEST ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to send request.' });
-    }
-});
-
-app.delete('/api/student/requests/:id', verifyStudent, async (req, res) => {
-    try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).json({ success: false, message: 'Invalid request ID.' });
-        }
-
-        const deleted = await CompanyRequest.findOneAndDelete({
-            _id: req.params.id,
-            username: req.student.username,
-            status: 'pending'
-        });
-
-        if (!deleted) {
-            return res.status(404).json({ success: false, message: 'Pending request not found.' });
-        }
-
-        res.json({ success: true, message: 'Request cancelled.' });
-    } catch (error) {
-        console.error('DELETE STUDENT REQUEST ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to cancel request.' });
-    }
-});
-
-app.get('/api/coordinator/requests', verifyCoordinator, async (req, res) => {
-    try {
-        const rawCourse = String(req.coordinator.course || '').trim();
-        const filter = rawCourse ? { course: coursePattern(rawCourse) } : {};
-        const requests = await CompanyRequest.find(filter).sort({ createdAt: -1 });
-        res.json({ success: true, requests });
-    } catch (error) {
-        console.error('GET COORDINATOR REQUESTS ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to load requests.' });
-    }
-});
-
-app.put('/api/coordinator/requests/:id/decide', verifyCoordinator, async (req, res) => {
-    try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).json({ success: false, message: 'Invalid request ID.' });
-        }
-
-        const rawCourse = String(req.coordinator.course || '').trim();
-        const status = String(req.body.status || '').trim();
-        const reason = String(req.body.reason || '').trim();
-
-        if (!['approved', 'declined'].includes(status)) {
-            return res.status(400).json({ success: false, message: 'Invalid decision status.' });
-        }
-        if (status === 'declined' && reason.length < 5) {
-            return res.status(400).json({ success: false, message: 'Please write a short reason for declining.' });
-        }
-
-        const query = rawCourse
-            ? { _id: req.params.id, course: coursePattern(rawCourse) }
-            : { _id: req.params.id };
-        const item = await CompanyRequest.findOne(query);
-        if (!item) {
-            return res.status(404).json({ success: false, message: 'Request not found.' });
-        }
-
-        item.status = status;
-        item.reason = status === 'declined' ? reason : '';
-        item.decidedAt = Date.now();
-        item.decidedBy = req.coordinator.name || req.coordinator.username || 'OJT Coordinator';
-        await item.save();
-
-        try {
-            await sendRequestDecisionEmail(item);
-        } catch (mailErr) {
-            console.error('EMAIL SEND ERROR:', mailErr.message);
-        }
-
-        res.json({ success: true, request: item });
-    } catch (error) {
-        console.error('DECIDE COORDINATOR REQUEST ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to update request.' });
-    }
-});
-
-app.delete('/api/coordinator/requests/:id', verifyCoordinator, async (req, res) => {
-    try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).json({ success: false, message: 'Invalid request ID.' });
-        }
-
-        const rawCourse = String(req.coordinator.course || '').trim();
-        const query = rawCourse
-            ? { _id: req.params.id, course: coursePattern(rawCourse) }
-            : { _id: req.params.id };
-
-        const deleted = await CompanyRequest.findOneAndDelete(query);
-        if (!deleted) {
-            return res.status(404).json({ success: false, message: 'Request not found.' });
-        }
-
-        res.json({ success: true, message: 'Request deleted successfully.' });
-    } catch (error) {
-        console.error('DELETE COORDINATOR REQUEST ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to delete request.' });
-    }
-});
-
-app.get('/api/admin/requests', verifyAdmin, async (req, res) => {
-    try {
-        const filter = {};
-        if (req.query.course) {
-            filter.course = normalizeCourse(req.query.course);
-        }
-        const requests = await CompanyRequest.find(filter).sort({ createdAt: -1 });
-        res.json({ success: true, requests });
-    } catch (error) {
-        console.error('GET ADMIN REQUESTS ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to load requests.' });
-    }
-});
-
-app.put('/api/admin/requests/:id/decide', verifyAdmin, async (req, res) => {
-    try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).json({ success: false, message: 'Invalid request ID.' });
-        }
-
-        const status = String(req.body.status || '').trim();
-        const reason = String(req.body.reason || '').trim();
-
-        if (!['approved', 'declined'].includes(status)) {
-            return res.status(400).json({ success: false, message: 'Invalid decision status.' });
-        }
-        if (status === 'declined' && reason.length < 5) {
-            return res.status(400).json({ success: false, message: 'Please write a short reason for declining.' });
-        }
-
-        const item = await CompanyRequest.findById(req.params.id);
-        if (!item) {
-            return res.status(404).json({ success: false, message: 'Request not found.' });
-        }
-
-        item.status = status;
-        item.reason = status === 'declined' ? reason : '';
-        item.decidedAt = Date.now();
-        item.decidedBy = req.admin.username || 'System Admin';
-        await item.save();
-
-        try {
-            await sendRequestDecisionEmail(item);
-        } catch (mailErr) {
-            console.error('EMAIL SEND ERROR:', mailErr.message);
-        }
-
-        res.json({ success: true, request: item });
-    } catch (error) {
-        console.error('DECIDE ADMIN REQUEST ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to update request.' });
-    }
-});
-
-app.delete('/api/admin/requests/:id', verifyAdmin, async (req, res) => {
-    try {
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-            return res.status(400).json({ success: false, message: 'Invalid request ID.' });
-        }
-
-        const deleted = await CompanyRequest.findByIdAndDelete(req.params.id);
-        if (!deleted) {
-            return res.status(404).json({ success: false, message: 'Request not found.' });
-        }
-
-        res.json({ success: true, message: 'Request deleted successfully.' });
-    } catch (error) {
-        console.error('DELETE ADMIN REQUEST ERROR:', error);
-        res.status(500).json({ success: false, message: 'Unable to delete request.' });
-    }
-});
-
-// STUDENT LOGIN
-app.post('/api/student/login', async (req, res) => {
-    try {
-        const username = String(req.body.username || '').trim();
-        const password = String(req.body.password || '');
-
-        if (!username || !password) {
-            return res.status(400).json({
-                success: false,
-                message: 'Please enter your Student ID and password.'
-            });
-        }
-
-        const student = await Student.findOne({
-            $or: [
-                { studentId: username },
-                { username: username }
-            ]
-        });
-
-        if (!student) {
-            return res.status(401).json({
-                success: false,
-                message: 'Student ID or password is incorrect.'
-            });
-        }
-
-        const passwordMatch = await bcrypt.compare(
-            password,
-            student.password
-        );
-
-        if (!passwordMatch) {
-            return res.status(401).json({
-                success: false,
-                message: 'Student ID or password is incorrect.'
-            });
-        }
-
-        const studentCourse = normalizeCourse(student.course);
-        const courseExists = studentCourse
-            ? await CourseCode.exists({ course: coursePattern(studentCourse) })
-            : null;
-
-        if (!studentCourse || !courseExists) {
-            return res.status(403).json({
-                success: false,
-                message: 'Your course is not registered in the active course list. Contact your coordinator.'
-            });
-        }
-
-        let assignedCoordinator = student.coordinator
-            ? await Coordinator.findById(student.coordinator).select('_id course')
-            : null;
-
-        if (!assignedCoordinator) {
-            assignedCoordinator = await Coordinator.findOne({
-                course: coursePattern(studentCourse)
-            }).select('_id course');
-
-            if (assignedCoordinator && String(student.coordinator) !== String(assignedCoordinator._id)) {
-                student.coordinator = assignedCoordinator._id;
-                await student.save();
-            }
-        }
-
-        const token = createToken({
-            id: student._id,
-            username: student.username,
-            role: 'student'
-        });
-
-        return res.json({
-            success: true,
-            message: 'Student login successful.',
-            token,
-            student: {
-                id: student._id,
-                studentId: student.studentId,
-                username: student.username,
-                name: student.name || `${student.firstName} ${student.lastName}`,
-                firstName: student.firstName,
-                lastName: student.lastName,
-                middleName: student.middleName,
-                course: student.course,
-                section: student.section,
-                yearLevel: student.yearLevel,
-                email: student.email || '',
-                contact: student.contact || '',
-                address: student.address || '',
-                photo: student.photo || ''
-            }
-        });
-
-    } catch (error) {
-        console.error('STUDENT LOGIN ERROR:', error);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Unable to log in.'
-        });
-    }
-});
-
-// START SERVER
-async function startServer() {
-    try {
-        if (!JWT_SECRET) {
-            throw new Error('JWT_SECRET is missing from your .env file.');
-        }
-
-        if (!process.env.MONGO_URI) {
-            throw new Error('MONGO_URI is missing from your .env file.');
-        }
-
-        await mongoose.connect(process.env.MONGO_URI);
-
-        console.log('MongoDB connected successfully.');
-
-        app.listen(PORT, () => {
-            console.log(`Server running at http://localhost:${PORT}`);
-        });
-
-    } catch (error) {
-        console.error('SERVER START ERROR:', error.message);
-        process.exit(1);
-    }
+if (require.main === module) {
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
 }
 
-startServer();
+module.exports = app;
