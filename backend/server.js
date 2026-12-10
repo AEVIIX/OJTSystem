@@ -307,6 +307,14 @@ async function syncCourseCoordinator(course, coordinatorId) {
     );
 }
 
+// ROOT ROUTE
+app.get('/', (req, res) => {
+    res.json({
+        success: true,
+        message: 'OJT System Backend is running.'
+    });
+});
+
 // TEST ROUTE
 app.get('/api/test', (req, res) => {
     res.json({
