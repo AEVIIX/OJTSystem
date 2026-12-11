@@ -2230,6 +2230,120 @@ app.delete('/api/coordinator/companies/:id', verifyCoordinator, async (req, res)
     }
 });
 
+app.get('/api/admin/companies', verifyAdmin, async (req, res) => {
+    try {
+        const filter = {};
+
+        if (req.query.course) {
+            filter.course = coursePattern(req.query.course);
+        }
+
+        const companies = await Company.find(filter)
+            .populate('coordinator', 'name username course code')
+            .sort({ createdAt: -1 });
+
+        res.json({ success: true, companies });
+    } catch (error) {
+        console.error('GET ADMIN COMPANIES ERROR:', error);
+        res.status(500).json({ success: false, message: 'Unable to load companies.' });
+    }
+});
+
+app.post('/api/admin/companies', verifyAdmin, async (req, res) => {
+    try {
+        const name = String(req.body.name || '').trim();
+        const details = String(req.body.details || '').trim();
+        const slots = parseInt(req.body.slots, 10);
+        const rawCourse = String(req.body.course || '').trim();
+
+        if (!name || !details || Number.isNaN(slots) || slots < 1 || !rawCourse) {
+            return res.status(400).json({
+                success: false,
+                message: 'Company name, details, slots (at least 1), and course are required.'
+            });
+        }
+
+        const course = normalizeCourse(rawCourse);
+        const coordinator = await Coordinator.findOne({ course: coursePattern(course) });
+
+        const company = await Company.create({
+            name,
+            details,
+            slots,
+            course,
+            coordinator: coordinator ? coordinator._id : undefined,
+            closed: Boolean(req.body.closed),
+            closesAt: String(req.body.closesAt || '').trim()
+        });
+
+        res.status(201).json({ success: true, company });
+    } catch (error) {
+        console.error('CREATE ADMIN COMPANY ERROR:', error);
+        res.status(500).json({ success: false, message: 'Unable to add company.' });
+    }
+});
+
+app.put('/api/admin/companies/:id', verifyAdmin, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: 'Invalid company ID.' });
+        }
+
+        const company = await Company.findById(req.params.id);
+        if (!company) {
+            return res.status(404).json({ success: false, message: 'Company not found.' });
+        }
+
+        const taken = (company.selections || []).length;
+
+        if (req.body.slots !== undefined) {
+            const slots = parseInt(req.body.slots, 10);
+            if (Number.isNaN(slots) || slots < 1) {
+                return res.status(400).json({ success: false, message: 'Slots must be at least 1.' });
+            }
+            if (slots < taken) {
+                return res.status(400).json({
+                    success: false,
+                    message: `${taken} student(s) already selected this company, so slots cannot be lower than ${taken}.`
+                });
+            }
+            company.slots = slots;
+        }
+
+        if (req.body.name !== undefined) company.name = String(req.body.name).trim();
+        if (req.body.details !== undefined) company.details = String(req.body.details).trim();
+        if (req.body.course !== undefined && String(req.body.course).trim()) {
+            company.course = normalizeCourse(req.body.course);
+        }
+        if (req.body.closed !== undefined) company.closed = Boolean(req.body.closed);
+        if (req.body.closesAt !== undefined) company.closesAt = String(req.body.closesAt || '').trim();
+
+        await company.save();
+        res.json({ success: true, company });
+    } catch (error) {
+        console.error('UPDATE ADMIN COMPANY ERROR:', error);
+        res.status(500).json({ success: false, message: 'Unable to update company.' });
+    }
+});
+
+app.delete('/api/admin/companies/:id', verifyAdmin, async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: 'Invalid company ID.' });
+        }
+
+        const deleted = await Company.findByIdAndDelete(req.params.id);
+        if (!deleted) {
+            return res.status(404).json({ success: false, message: 'Company not found.' });
+        }
+
+        res.json({ success: true, message: 'Company deleted successfully.' });
+    } catch (error) {
+        console.error('DELETE ADMIN COMPANY ERROR:', error);
+        res.status(500).json({ success: false, message: 'Unable to delete company.' });
+    }
+});
+
 // ======================================================
 // COMPANY REQUESTS - COORDINATOR & ADMIN
 // ======================================================
