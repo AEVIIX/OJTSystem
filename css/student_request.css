@@ -337,7 +337,7 @@ a:focus-visible {
 .bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 500;
   width: fit-content;
@@ -389,22 +389,36 @@ a:focus-visible {
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   body {
-    padding: 14px 14px 120px;
+    padding: 14px 14px 128px;
   }
 
   .bottom-nav {
-    left: 14px;
-    right: 14px;
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
     transform: none;
+    width: auto;
     max-width: none;
     justify-content: flex-start;
     overflow-x: auto;
-    border-radius: 16px;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 999px;
+  }
+
+  .bottom-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .bottom-nav a,
   .bottom-nav .nav-link {
     flex-shrink: 0;
+    gap: 6px;
+    padding: 9px 12px;
+    font-size: 12.5px;
   }
 
   .settings-grid {
@@ -422,7 +436,20 @@ a:focus-visible {
 
 @media (max-width: 650px) {
   body {
-    padding: 14px 14px 120px;
+    padding: 14px 14px 132px;
+  }
+
+  .bottom-nav {
+    left: 10px;
+    right: 10px;
+    gap: 4px;
+    padding: 7px 8px;
+  }
+
+  .bottom-nav a,
+  .bottom-nav .nav-link {
+    padding: 8px 10px;
+    font-size: 12px;
   }
 
   .welcome {

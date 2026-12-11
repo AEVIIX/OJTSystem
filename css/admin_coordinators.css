@@ -1,4 +1,3 @@
-
 :root {
     --maroon: #800000;
     --maroon-dark: #600000;
@@ -13,7 +12,9 @@
     --font: "Poppins", "Segoe UI", Arial, sans-serif;
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -382,7 +383,7 @@ main {
     justify-content: center;
     align-items: center;
     gap: 5px;
-    padding: 12px 10px;
+    padding: 12px 10px calc(12px + env(safe-area-inset-bottom));
     background: var(--maroon);
     box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.12);
 }
@@ -407,16 +408,26 @@ main {
 
 @media (max-width: 900px) {
     body {
-        padding: 14px 14px 120px;
+        padding: 14px 14px 115px;
     }
 
     .bottom-nav {
         justify-content: flex-start;
+        gap: 4px;
+        padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .bottom-nav::-webkit-scrollbar {
+        display: none;
     }
 
     .bottom-nav a {
         flex-shrink: 0;
+        padding: 8px 11px;
+        font-size: 11.5px;
     }
 
     .page-title {
@@ -425,6 +436,20 @@ main {
 }
 
 @media (max-width: 600px) {
+    body {
+        padding: 14px 14px 115px;
+    }
+
+    .bottom-nav {
+        gap: 3px;
+        padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav a {
+        padding: 8px 9px;
+        font-size: 11px;
+    }
+
     .welcome {
         padding: 14px;
     }

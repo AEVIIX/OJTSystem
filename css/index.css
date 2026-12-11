@@ -1,15 +1,15 @@
 /* ===== CHANGE COLORS HERE (applies to the whole page) ===== */
 :root {
   --font: "Poppins", "Segoe UI", Arial, sans-serif;   /* page font */
-  --maroon: #800000;        /* navbar, buttons */
+  --maroon: #800000;        /* navbar, buttons, loading bg */
   --maroon-dark: #5f0000;   /* button hover */
+  --gold: #f2b705;          /* gold accent / focus */
   --white: #ffffff;         /* page background, text on maroon */
   --text: #000000;          /* headings */
   --focus: #f2b705;         /* keyboard focus outline */
 }
 
-
-* {
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -21,6 +21,68 @@ body {
   color: var(--text);
   min-height: 100vh;
   padding: 6px 14px 40px;
+}
+
+/* ---------- Full-screen Maroon Loading Screen ---------- */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--maroon);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.preloader.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-logo {
+  width: clamp(100px, 18vw, 150px);
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.preloader-track {
+  width: min(240px, 72vw);
+  height: 6px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.preloader-fill {
+  width: 25%;
+  height: 100%;
+  background: var(--gold);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.preloader-text {
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  opacity: 0.95;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader,
+  .preloader-fill { transition: none; }
 }
 
 /* ---------- Navbar ---------- */
@@ -46,8 +108,7 @@ body {
   align-items: center;
   gap: 40px 30px;
   max-width: 1000px;
-  margin: 50px auto 0;
-  margin-top: 80px;
+  margin: 80px auto 0;
 }
 
 .hero-logo {
@@ -215,7 +276,6 @@ body.leaving .hero {
 
 /* the logo is not a visible button: no hand cursor, no text selecting, no double-tap zoom */
 .hero-logo img { user-select: none; -webkit-user-drag: none; touch-action: manipulation; }
-
 
 @media (prefers-reduced-motion: reduce) {
   .btn.admin-btn { transition: none; }

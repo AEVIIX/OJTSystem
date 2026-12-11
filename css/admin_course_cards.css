@@ -16,17 +16,17 @@
   justify-content: flex-start;
   gap: 9px;
 
-  background: #800000;
-  color: #f2b705;
+  background: var(--maroon, #800000);
+  color: var(--gold, #f2b705);
   border: 2px solid transparent;
   border-radius: 14px;
 
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font, "Poppins", sans-serif);
   text-align: left;
   overflow: hidden;
   cursor: pointer;
 
-  transition: transform 0.2s, border-color 0.2s;
+  transition: transform 0.2s, border-color 0.2s, background 0.2s;
 }
 
 .course-card strong {
@@ -34,8 +34,8 @@
   width: 100%;
   min-width: 0;
 
-  color: #f2b705;
-  font-size: 1rem !important;
+  color: var(--gold, #f2b705);
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: 0;
@@ -50,7 +50,7 @@
   width: 100%;
   min-width: 0;
 
-  color: #f2b705;
+  color: var(--gold, #f2b705);
   font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.5;
@@ -64,7 +64,7 @@
   width: 100%;
   min-width: 0;
 
-  color: #f2b705;
+  color: var(--gold, #f2b705);
   font-size: 0.8rem;
   font-weight: 500;
   line-height: 1.5;
@@ -75,13 +75,13 @@
 }
 
 .course-card:hover {
-  background: #5f0000;
-  border-color: #f2b705;
+  background: var(--maroon-dark, #600000);
+  border-color: var(--gold, #f2b705);
   transform: translateY(-3px);
 }
 
 .course-card:focus-visible {
-  outline: 3px solid #f2b705;
+  outline: 3px solid var(--gold, #f2b705);
   outline-offset: 3px;
 }
 

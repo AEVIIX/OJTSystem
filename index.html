@@ -4,12 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ZPPSU On-the-Job Training System</title>
+  <link rel="icon" type="image/png" href="img/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/index.css">
 </head>
 <body>
+
+  <!-- Full-screen Maroon Loading Overlay -->
+  <div class="preloader" id="preloader" aria-live="polite">
+    <img src="img/logo.png" alt="ZPPSU OJT Logo" class="preloader-logo">
+
+    <div class="preloader-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" id="loaderBarWrap">
+      <div class="preloader-fill" id="loaderBar"></div>
+    </div>
+
+    <p class="preloader-text" id="loaderText">Loading assets...</p>
+  </div>
 
   <header class="navbar">
     <h1 class="navbar-title">ZPPSU On-the-Job Training System</h1>
@@ -32,6 +44,31 @@
   </main>
 
   <script>
+    const preloader = document.getElementById('preloader');
+    const loaderBar = document.getElementById('loaderBar');
+    const loaderBarWrap = document.getElementById('loaderBarWrap');
+    const loaderText = document.getElementById('loaderText');
+
+    function setProgress(percent, label) {
+      if (!loaderBar || !loaderBarWrap || !loaderText) return;
+      loaderBar.style.width = `${percent}%`;
+      loaderBarWrap.setAttribute('aria-valuenow', String(percent));
+      if (label) loaderText.textContent = label;
+    }
+
+    // Step 1: DOM ready
+    document.addEventListener('DOMContentLoaded', () => {
+      setProgress(55, 'Preparing interface...');
+    });
+
+    // Step 2: All images, fonts, and stylesheets loaded
+    window.addEventListener('load', () => {
+      setProgress(100, 'Ready');
+      setTimeout(() => {
+        if (preloader) preloader.classList.add('done');
+      }, 300);
+    });
+
     // Slide the page out first, then open the login page
     document.querySelectorAll('.hero-actions .btn').forEach(btn => {
       btn.addEventListener('click', e => {

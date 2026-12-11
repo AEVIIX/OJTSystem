@@ -1,4 +1,3 @@
-
 /* COURSE CODE MODAL */
 #courseModal {
     position: fixed;
@@ -7,7 +6,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 25px 20px 110px;
+    padding: 25px 20px calc(110px + env(safe-area-inset-bottom));
     box-sizing: border-box;
     background: rgba(0, 0, 0, 0.55);
     overflow-y: auto;
@@ -22,6 +21,7 @@
     width: 100%;
     max-width: 900px;
     max-height: calc(100vh - 160px);
+    max-height: calc(100dvh - 160px);
     margin: auto;
     padding: 28px;
     overflow-y: auto;
@@ -223,6 +223,7 @@
 .course-table-wrap {
     width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .course-table {
@@ -293,11 +294,12 @@
 /* RESPONSIVE DESIGN */
 @media (max-width: 650px) {
     #courseModal {
-        padding: 15px 12px 100px;
+        padding: 15px 12px calc(100px + env(safe-area-inset-bottom));
     }
 
     .course-modal-box {
         max-height: calc(100vh - 130px);
+        max-height: calc(100dvh - 130px);
         padding: 18px;
     }
 
@@ -314,7 +316,9 @@
         align-items: stretch;
     }
 
-    #uploadBtn {
+    #uploadBtn,
+    #saveCourseBtn,
+    #cancelEditBtn {
         width: 100%;
     }
 
