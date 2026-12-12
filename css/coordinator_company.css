@@ -197,57 +197,86 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-size: 1rem;
 }
 
-/* ---------- Bottom nav (maroon pill bar like admin_coordinator) ---------- */
+/* ---------- Uniform Bottom Nav ---------- */
 .bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom));
+  bottom: max(14px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 500;
-  width: fit-content;
-  max-width: calc(100% - 28px);
+  width: min(760px, calc(100% - 20px));
   display: flex;
-  justify-content: center;
+  justify-content: space-evenly;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
+  overflow: visible;
+  gap: 4px;
+  padding: 8px 10px;
   background: var(--maroon);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
 }
 
-.bottom-nav a,
-.bottom-nav .nav-link {
+.bottom-nav > a,
+.bottom-nav > .nav-link,
+.bottom-nav > button,
+.bottom-nav > .settings-wrap > .nav-link,
+.bottom-nav > .settings-wrap > button {
   display: inline-flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
+  gap: 3px;
+  padding: 7px 6px;
   border: none;
-  border-radius: 999px;
+  border-radius: 18px;
   background: transparent;
   color: var(--white);
   text-decoration: none;
   font-family: var(--font);
-  font-size: 13px;
+  font-size: 10.5px;
   font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   white-space: nowrap;
+  text-align: center;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-.bottom-nav a:hover,
-.bottom-nav a:focus,
-.bottom-nav .nav-link:hover,
-.bottom-nav .nav-link:focus {
+.bottom-nav > a:hover,
+.bottom-nav > a:focus,
+.bottom-nav > .nav-link:hover,
+.bottom-nav > .nav-link:focus,
+.bottom-nav > button:hover,
+.bottom-nav > button:focus,
+.bottom-nav > .settings-wrap > .nav-link:hover,
+.bottom-nav > .settings-wrap > .nav-link:focus,
+.bottom-nav > .settings-wrap > button:hover,
+.bottom-nav > .settings-wrap > button:focus {
   background: var(--maroon-dark);
   text-decoration: none;
 }
 
-.bottom-nav a.active,
-.bottom-nav .nav-link.active {
+.bottom-nav > a.active,
+.bottom-nav > .nav-link.active,
+.bottom-nav > button.active,
+.bottom-nav > .settings-wrap > .nav-link.active,
+.bottom-nav > .settings-wrap > button.active {
   background: var(--gold);
   color: #222222;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.bottom-nav .settings-wrap {
+  position: static;
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
 }
 
 /* ---------- Pop-up form ---------- */
@@ -348,7 +377,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modal-box { animation: none; }
+  .modal-box, .bottom-nav > a, .bottom-nav > .nav-link, .bottom-nav > button { animation: none; transition: none; }
 }
 
 /* ================= Coordinator page additions ================= */
@@ -563,11 +592,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .settings-wrap { position: relative; }
 
 .dropup {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 14px);
-  z-index: 600;
+  position: fixed;
+  right: max(16px, calc(50% - 380px));
+  bottom: max(78px, calc(env(safe-area-inset-bottom) + 68px));
+  z-index: 900;
   min-width: 200px;
+  max-width: calc(100vw - 24px);
   padding: 8px;
   background: var(--white);
   border: 2px solid var(--maroon);
@@ -576,7 +606,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   animation: dropUp 0.2s ease;
 }
 
-.dropup[hidden] { display: none; }
+.dropup[hidden] { display: none !important; }
 
 .dropup button {
   display: flex;
@@ -729,42 +759,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 @media (max-width: 900px) {
-  body { padding: 14px 14px 128px; }
-
-  .bottom-nav {
-    left: 12px;
-    right: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    transform: none;
-    width: auto;
-    max-width: none;
-    justify-content: flex-start;
-    overflow-x: auto;
-    overflow-y: visible;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 6px;
-    padding: 8px 10px;
-    border-radius: 999px;
-  }
-
-  .bottom-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .bottom-nav a,
-  .bottom-nav .nav-link {
-    flex-shrink: 0;
-    gap: 6px;
-    padding: 9px 12px;
-    font-size: 12.5px;
-  }
-
-  .nav-link svg,
-  .dropup svg {
-    width: 18px;
-    height: 18px;
-  }
+  body { padding: 14px 14px 120px; }
 
   .settings-grid,
   .sel-grid { grid-template-columns: 1fr; }
@@ -774,20 +769,78 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .course-tag strong { font-size: 1.3rem; }
 }
 
-@media (max-width: 650px) {
-  body { padding: 14px 14px 132px; }
-
-  .bottom-nav {
-    left: 10px;
-    right: 10px;
-    gap: 4px;
-    padding: 7px 8px;
+@media (max-width: 768px) {
+  body {
+    padding: 12px 10px 104px !important;
+    overflow-x: hidden;
   }
 
-  .bottom-nav a,
-  .bottom-nav .nav-link {
-    padding: 8px 10px;
-    font-size: 12px;
+  .bottom-nav {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    display: flex !important;
+    justify-content: space-evenly !important;
+    align-items: center !important;
+    overflow: visible !important;
+    gap: 2px !important;
+    padding: 6px 8px !important;
+    border-radius: 999px !important;
+  }
+
+  .bottom-nav > a,
+  .bottom-nav > .nav-link,
+  .bottom-nav > button,
+  .bottom-nav > .settings-wrap > .nav-link,
+  .bottom-nav > .settings-wrap > button {
+    display: inline-flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding: 6px 4px !important;
+    border-radius: 16px !important;
+    font-size: 8.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.02em !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
+
+  .bottom-nav .settings-wrap {
+    position: static !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    display: inline-flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  .bottom-nav a.active,
+  .bottom-nav .nav-link.active,
+  .bottom-nav button.active {
+    font-weight: 700 !important;
+  }
+
+  .bottom-nav svg,
+  .dropup svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .dropup {
+    position: fixed !important;
+    right: 12px !important;
+    bottom: max(76px, calc(env(safe-area-inset-bottom) + 66px)) !important;
+    left: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    z-index: 900 !important;
   }
 
   .welcome { padding: 14px; border-radius: 12px; gap: 14px; flex-wrap: wrap; }
@@ -818,5 +871,44 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 @media (max-width: 480px) {
+  body { padding: 12px 10px 104px; }
+
   .grid { grid-template-columns: 1fr; }
+
+  .bottom-nav > a,
+  .bottom-nav > .nav-link,
+  .bottom-nav > button,
+  .bottom-nav > .settings-wrap > .nav-link,
+  .bottom-nav > .settings-wrap > button {
+    padding: 5px 2px;
+    font-size: 8.5px;
+  }
+
+  .nav-link svg,
+  .dropup svg {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .bottom-nav {
+    left: 8px !important;
+    right: 8px !important;
+    gap: 1px !important;
+    padding: 5px 6px !important;
+  }
+
+  .bottom-nav > a,
+  .bottom-nav > .nav-link,
+  .bottom-nav > button,
+  .bottom-nav > .settings-wrap > .nav-link,
+  .bottom-nav > .settings-wrap > button {
+    padding: 5px 2px !important;
+    font-size: 8px !important;
+  }
+
+  .bottom-nav svg,
+  .dropup svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
 }

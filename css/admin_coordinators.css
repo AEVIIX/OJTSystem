@@ -408,13 +408,13 @@ main {
 
 @media (max-width: 900px) {
     body {
-        padding: 14px 14px 115px;
+        padding: 14px 14px 110px;
     }
 
     .bottom-nav {
-        justify-content: flex-start;
-        gap: 4px;
-        padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+        justify-content: space-between;
+        gap: 3px;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
@@ -426,8 +426,8 @@ main {
 
     .bottom-nav a {
         flex-shrink: 0;
-        padding: 8px 11px;
-        font-size: 11.5px;
+        padding: 8px 9px;
+        font-size: 11px;
     }
 
     .page-title {
@@ -437,17 +437,17 @@ main {
 
 @media (max-width: 600px) {
     body {
-        padding: 14px 14px 115px;
+        padding: 14px 14px 110px;
     }
 
     .bottom-nav {
-        gap: 3px;
-        padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+        gap: 2px;
+        padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
     }
 
     .bottom-nav a {
-        padding: 8px 9px;
-        font-size: 11px;
+        padding: 7px 7px;
+        font-size: 10.5px;
     }
 
     .welcome {
@@ -501,4 +501,103 @@ main {
     .modal-actions button {
         width: 100%;
     }
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 12px 10px 104px !important;
+    overflow-x: hidden;
+  }
+
+  .bottom-nav {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    display: flex !important;
+    justify-content: space-evenly !important;
+    align-items: center !important;
+    overflow: visible !important;
+    gap: 2px !important;
+    padding: 6px 8px !important;
+    border-radius: 999px !important;
+  }
+
+  .bottom-nav > a,
+  .bottom-nav > .nav-link,
+  .bottom-nav > button,
+  .bottom-nav > .settings-wrap > .nav-link,
+  .bottom-nav > .settings-wrap > button {
+    display: inline-flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding: 6px 4px !important;
+    border-radius: 16px !important;
+    font-size: 8.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.02em !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
+
+  .bottom-nav .settings-wrap {
+    position: static !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    display: inline-flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  .bottom-nav a.active,
+  .bottom-nav .nav-link.active,
+  .bottom-nav button.active {
+    font-weight: 700 !important;
+  }
+
+  .bottom-nav svg,
+  .dropup svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .dropup {
+    position: fixed !important;
+    right: 12px !important;
+    bottom: max(76px, calc(env(safe-area-inset-bottom) + 66px)) !important;
+    left: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    z-index: 900 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .bottom-nav {
+    left: 8px !important;
+    right: 8px !important;
+    gap: 1px !important;
+    padding: 5px 6px !important;
+  }
+
+  .bottom-nav > a,
+  .bottom-nav > .nav-link,
+  .bottom-nav > button,
+  .bottom-nav > .settings-wrap > .nav-link,
+  .bottom-nav > .settings-wrap > button {
+    padding: 5px 2px !important;
+    font-size: 8px !important;
+  }
+
+  .bottom-nav svg,
+  .dropup svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
 }

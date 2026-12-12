@@ -173,57 +173,90 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-size: 1rem;
 }
 
-/* ---------- Bottom nav (maroon pill bar like admin_coordinator) ---------- */
+/* ---------- Bottom nav (capsule look matching image_717429) ---------- */
 .bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom));
+  bottom: max(12px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 500;
-  width: fit-content;
-  max-width: calc(100% - 28px);
+  width: min(520px, calc(100% - 24px));
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
+  overflow: visible;
+  gap: 2px;
+  padding: 6px 8px;
   background: var(--maroon);
   border-radius: 999px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
 }
 
-.bottom-nav a,
-.bottom-nav .nav-link {
+.bottom-nav > a,
+.bottom-nav > .nav-link,
+.bottom-nav > button,
+.bottom-nav > .settings-wrap,
+.bottom-nav > .settings-wrap > .nav-link,
+.bottom-nav > .settings-wrap > button {
+  position: static;
   display: inline-flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
+  gap: 2px;
+  padding: 6px 4px;
   border: none;
   border-radius: 999px;
   background: transparent;
   color: var(--white);
   text-decoration: none;
   font-family: var(--font);
-  font-size: 13px;
+  font-size: 8px;
   font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
-.bottom-nav a:hover,
-.bottom-nav a:focus,
-.bottom-nav .nav-link:hover,
-.bottom-nav .nav-link:focus {
+.bottom-nav > a:hover,
+.bottom-nav > a:focus,
+.bottom-nav > .nav-link:hover,
+.bottom-nav > .nav-link:focus,
+.bottom-nav > button:hover,
+.bottom-nav > button:focus,
+.bottom-nav > .settings-wrap > .nav-link:hover,
+.bottom-nav > .settings-wrap > .nav-link:focus,
+.bottom-nav > .settings-wrap > button:hover,
+.bottom-nav > .settings-wrap > button:focus {
   background: var(--maroon-dark);
   text-decoration: none;
 }
 
-.bottom-nav a.active,
-.bottom-nav .nav-link.active {
+.bottom-nav > a.active,
+.bottom-nav > .nav-link.active,
+.bottom-nav > button.active,
+.bottom-nav > .settings-wrap > .nav-link.active,
+.bottom-nav > .settings-wrap > button.active {
+  flex: 0 0 auto;
   background: var(--gold);
-  color: #222222;
-  font-weight: 600;
+  color: #1e1e1e;
+  font-weight: 700;
+  font-size: 7.5px;
+  line-height: 1;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+.bottom-nav svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
 }
 
 /* ---------- Pop-up form ---------- */
@@ -525,11 +558,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .settings-wrap { position: relative; }
 
 .dropup {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 14px);
-  z-index: 600;
+  position: fixed;
+  right: max(14px, calc(50% - 250px));
+  bottom: max(72px, calc(env(safe-area-inset-bottom) + 60px));
+  z-index: 900;
   min-width: 200px;
+  max-width: calc(100vw - 24px);
   padding: 8px;
   background: var(--white);
   border: 2px solid var(--maroon);
@@ -647,42 +681,62 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .company-search:focus-visible { outline: 3px solid var(--mine); outline-offset: 2px; }
 
+/* ================= Student list & table helpers ================= */
+.upload-panel { margin-bottom: 24px; }
+.upload-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+.btn-main.outline { background: transparent; color: var(--white); border-color: var(--white); }
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.students {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.students th {
+  padding: 13px 10px;
+  text-align: left;
+  background: var(--maroon);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.students td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #eeeeee;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.rm-btn, .more-btn, .danger-btn {
+  background: var(--white);
+  color: var(--maroon);
+  border: 1.5px solid var(--maroon);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font: 600 0.8rem var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rm-btn:hover, .more-btn:hover, .danger-btn:hover {
+  background: var(--maroon);
+  color: var(--white);
+}
+
 /* ================= Responsive ================= */
 @media (max-width: 1200px) {
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 900px) {
-  body { padding: 14px 14px 128px; }
-
-  .bottom-nav {
-    left: 12px;
-    right: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    transform: none;
-    width: auto;
-    max-width: none;
-    justify-content: flex-start;
-    overflow-x: auto;
-    overflow-y: visible;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 6px;
-    padding: 8px 10px;
-    border-radius: 999px;
-  }
-
-  .bottom-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .bottom-nav a,
-  .bottom-nav .nav-link {
-    flex-shrink: 0;
-    gap: 6px;
-    padding: 9px 12px;
-    font-size: 12.5px;
-  }
+  body { padding: 14px 14px 124px; }
 
   .sel-grid { grid-template-columns: 1fr; }
 
@@ -690,21 +744,80 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .course-tag strong { font-size: 1.3rem; }
 }
 
-@media (max-width: 650px) {
-  body { padding: 14px 14px 132px; }
+@media (max-width: 768px) {
+  body {
+    padding: 12px 10px 104px !important;
+    overflow-x: hidden;
+  }
 
   .bottom-nav {
-    left: 10px;
-    right: 10px;
-    gap: 4px;
-    padding: 7px 8px;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    display: flex !important;
+    justify-content: space-evenly !important;
+    align-items: center !important;
+    overflow: visible !important;
+    gap: 2px !important;
+    padding: 6px 8px !important;
+    border-radius: 999px !important;
   }
 
-  .bottom-nav a,
-  .bottom-nav .nav-link {
-    padding: 8px 10px;
-    font-size: 12px;
+  .bottom-nav > a,
+  .bottom-nav > .nav-link,
+  .bottom-nav > button,
+  .bottom-nav > .settings-wrap > .nav-link,
+  .bottom-nav > .settings-wrap > button {
+    display: inline-flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding: 6px 4px !important;
+    border-radius: 16px !important;
+    font-size: 8.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.02em !important;
+    white-space: nowrap !important;
+    text-align: center !important;
   }
+
+  .bottom-nav .settings-wrap {
+    position: static !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    display: inline-flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+
+  .bottom-nav a.active,
+  .bottom-nav .nav-link.active,
+  .bottom-nav button.active {
+    font-weight: 700 !important;
+  }
+
+  .bottom-nav svg,
+  .dropup svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .dropup {
+    position: fixed !important;
+    right: 12px !important;
+    bottom: max(76px, calc(env(safe-area-inset-bottom) + 66px)) !important;
+    left: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    z-index: 900 !important;
+  }
+
 
   .welcome { padding: 14px; border-radius: 12px; gap: 14px; flex-wrap: wrap; }
   .avatar { width: 48px; height: 48px; }
@@ -717,7 +830,28 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .panel .form-grid,
   .form-grid { grid-template-columns: 1fr; }
 
-  .panel { padding: 18px; }
+  .panel { padding: 18px 14px; }
+
+  .upload-actions .btn-main {
+    width: 100%;
+    text-align: center;
+  }
+
+  .students th {
+    padding: 9px 6px;
+    font-size: 10.5px;
+  }
+
+  .students td {
+    padding: 9px 6px;
+    font-size: 11px;
+    word-break: break-word;
+  }
+
+  .rm-btn, .more-btn, .danger-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
 
   .course-tag {
     flex-basis: 100%;
@@ -733,5 +867,46 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 @media (max-width: 480px) {
+  body { padding: 10px 8px 104px; }
+
   .grid { grid-template-columns: 1fr; }
+
+  .students th {
+    padding: 8px 4px;
+    font-size: 10px;
+  }
+
+  .students td {
+    padding: 8px 4px;
+    font-size: 10.5px;
+  }
+
+  .rm-btn {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .bottom-nav {
+    left: 8px !important;
+    right: 8px !important;
+    gap: 1px !important;
+    padding: 5px 6px !important;
+  }
+
+  .bottom-nav > a,
+  .bottom-nav > .nav-link,
+  .bottom-nav > button,
+  .bottom-nav > .settings-wrap > .nav-link,
+  .bottom-nav > .settings-wrap > button {
+    padding: 5px 2px !important;
+    font-size: 8px !important;
+  }
+
+  .bottom-nav svg,
+  .dropup svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
 }
