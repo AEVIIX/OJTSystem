@@ -197,24 +197,23 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-size: 1rem;
 }
 
-/* ---------- Uniform Bottom Nav ---------- */
+/* ---------- Bottom nav (same pill style as coordinator_dash) ---------- */
 .bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: max(14px, env(safe-area-inset-bottom));
+  bottom: max(16px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 500;
-  width: min(760px, calc(100% - 20px));
+  width: fit-content;
+  max-width: calc(100% - 28px);
   display: flex;
-  justify-content: space-evenly;
+  justify-content: center;
   align-items: center;
-  overflow: visible;
-  gap: 4px;
-  padding: 8px 10px;
+  gap: 8px;
+  padding: 10px 16px;
   background: var(--maroon);
-  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
 
 .bottom-nav > a,
@@ -223,25 +222,18 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .bottom-nav > .settings-wrap > .nav-link,
 .bottom-nav > .settings-wrap > button {
   display: inline-flex;
-  flex: 1 1 0;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 3px;
-  padding: 7px 6px;
+  gap: 8px;
+  padding: 10px 16px;
   border: none;
-  border-radius: 18px;
+  border-radius: 999px;
   background: transparent;
   color: var(--white);
   text-decoration: none;
   font-family: var(--font);
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
   white-space: nowrap;
-  text-align: center;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
@@ -267,15 +259,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .bottom-nav > .settings-wrap > button.active {
   background: var(--gold);
   color: #222222;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .bottom-nav .settings-wrap {
-  position: static;
-  flex: 1 1 0;
-  min-width: 0;
+  position: relative;
   display: inline-flex;
-  justify-content: center;
   align-items: center;
 }
 

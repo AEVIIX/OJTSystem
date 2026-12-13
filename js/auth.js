@@ -1,4 +1,7 @@
-window.OJT_API_BASE = window.OJT_API_BASE || 'https://ojtsystem-backend.vercel.app';
+const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+window.OJT_API_BASE = window.OJT_API_BASE || (
+    isLocalHost ? 'http://localhost:3000' : 'https://ojtsystem-backend.vercel.app'
+);
 
 const SESSION_KEY = 'ojt_session';
 

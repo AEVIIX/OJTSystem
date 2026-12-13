@@ -1,6 +1,7 @@
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
+const crypto = require('crypto');
 const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
@@ -13,7 +14,10 @@ const XLSX = require('xlsx');
 
 dotenv.config({ path: path.join(__dirname, '.env') });
 
-const { sendRequestDecisionEmail } = require(path.join(__dirname, 'mailer.js'));
+const mailerModule = require(path.join(__dirname, 'mailer.js'));
+const sendRequestDecisionEmail = mailerModule.sendRequestDecisionEmail;
+const sendCoordinatorResetEmail = mailerModule.sendCoordinatorResetEmail;
+const sendCoordinatorPasswordChangedEmail = mailerModule.sendCoordinatorPasswordChangedEmail;
 
 const Admin = require(path.join(__dirname, 'models', 'Admin.js'));
 const Coordinator = require(path.join(__dirname, 'models', 'Coordinator.js'));
@@ -583,6 +587,118 @@ app.post('/api/coordinator/login', async (req, res) => {
         res.status(500).json({
             success: false,
             message: 'Unable to log in.'
+        });
+    }
+});
+
+// COORDINATOR FORGOT PASSWORD (STEP 1: CONFIRM CONNECTED GMAIL IN POP-UP)
+app.post('/api/coordinator/forgot-password', async (req, res) => {
+    try {
+        const email = String(req.body.email || '').trim().toLowerCase();
+
+        if (!email) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please enter your connected Gmail address.'
+            });
+        }
+
+        const coordinator = await Coordinator.findOne({
+            email: new RegExp(`^${email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
+        });
+
+        if (!coordinator) {
+            return res.status(404).json({
+                success: false,
+                message: 'No coordinator account is connected to that Gmail address.'
+            });
+        }
+
+        const rawToken = crypto.randomBytes(24).toString('hex');
+        const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+        coordinator.resetPasswordToken = hashedToken;
+        coordinator.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+        await coordinator.save();
+
+        return res.json({
+            success: true,
+            verified: true,
+            email: coordinator.email,
+            resetToken: rawToken,
+            message: 'Gmail confirmed. Enter your new password below.'
+        });
+    } catch (error) {
+        console.error('COORDINATOR FORGOT PASSWORD ERROR:', error);
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to process forgot password request.'
+        });
+    }
+});
+
+// COORDINATOR RESET PASSWORD (STEP 2: SAVE NEW PASSWORD & SEND SUCCESS EMAIL)
+app.post('/api/coordinator/reset-password', async (req, res) => {
+    try {
+        const email = String(req.body.email || '').trim().toLowerCase();
+        const resetToken = String(req.body.resetToken || '').trim();
+        const newPassword = String(req.body.newPassword || '');
+
+        if (!email || !resetToken || !newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: 'Email, reset verification, and new password are required.'
+            });
+        }
+
+        if (newPassword.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password must contain at least 8 characters.'
+            });
+        }
+
+        const hashedToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+
+        const coordinator = await Coordinator.findOne({
+            email: new RegExp(`^${email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+            resetPasswordToken: hashedToken,
+            resetPasswordExpires: { $gt: new Date() }
+        });
+
+        if (!coordinator) {
+            return res.status(400).json({
+                success: false,
+                message: 'Reset session is invalid or expired. Please confirm your Gmail again.'
+            });
+        }
+
+        coordinator.password = await bcrypt.hash(newPassword, 12);
+        coordinator.resetPasswordToken = undefined;
+        coordinator.resetPasswordExpires = undefined;
+        await coordinator.save();
+
+        if (typeof sendCoordinatorPasswordChangedEmail === 'function') {
+            try {
+                await sendCoordinatorPasswordChangedEmail({
+                    to: coordinator.email,
+                    name: coordinator.name,
+                    username: coordinator.username
+                });
+            } catch (mailErr) {
+                console.warn('PASSWORD CHANGED EMAIL WARNING:', mailErr.message);
+            }
+        }
+
+        return res.json({
+            success: true,
+            message: 'Password updated successfully. A confirmation email has been sent to your Gmail.'
+        });
+    } catch (error) {
+        console.error('COORDINATOR RESET PASSWORD ERROR:', error);
+        return res.status(500).json({
+            success: false,
+            message: 'Unable to reset password.'
         });
     }
 });
@@ -1922,6 +2038,7 @@ app.post(
                     message: 'Please enter a valid birthdate.'
                 });
             }
+
             const existing = await Student.findOne({
                 $or: [
                     { studentId: id },

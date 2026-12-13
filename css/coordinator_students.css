@@ -173,53 +173,45 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-size: 1rem;
 }
 
-/* ---------- Bottom nav (capsule look matching image_717429) ---------- */
+/* ---------- Bottom nav (same pill style as coordinator_dash) ---------- */
 .bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: max(16px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 500;
-  width: min(520px, calc(100% - 24px));
+  width: fit-content;
+  max-width: calc(100% - 28px);
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  overflow: visible;
-  gap: 2px;
-  padding: 6px 8px;
+  gap: 8px;
+  padding: 10px 16px;
   background: var(--maroon);
   border-radius: 999px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
 
 .bottom-nav > a,
 .bottom-nav > .nav-link,
 .bottom-nav > button,
-.bottom-nav > .settings-wrap,
 .bottom-nav > .settings-wrap > .nav-link,
 .bottom-nav > .settings-wrap > button {
-  position: static;
   display: inline-flex;
-  flex: 1 1 0;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 2px;
-  padding: 6px 4px;
+  gap: 8px;
+  padding: 10px 16px;
   border: none;
   border-radius: 999px;
   background: transparent;
   color: var(--white);
   text-decoration: none;
   font-family: var(--font);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .bottom-nav > a:hover,
@@ -241,22 +233,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .bottom-nav > button.active,
 .bottom-nav > .settings-wrap > .nav-link.active,
 .bottom-nav > .settings-wrap > button.active {
-  flex: 0 0 auto;
   background: var(--gold);
-  color: #1e1e1e;
-  font-weight: 700;
-  font-size: 7.5px;
-  line-height: 1;
-  gap: 2px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  color: #222222;
+  font-weight: 600;
 }
 
-.bottom-nav svg {
-  flex: none;
-  width: 17px;
-  height: 17px;
+.bottom-nav .settings-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
 }
 
 /* ---------- Pop-up form ---------- */

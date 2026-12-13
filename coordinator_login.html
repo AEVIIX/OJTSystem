@@ -9,6 +9,148 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/coordinator_login.css">
+  <style>
+    .forgot-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .forgot-backdrop[hidden] {
+      display: none;
+    }
+
+    .forgot-card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: #800000;
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 24px 22px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.32);
+      font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+    }
+
+    .forgot-close {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .forgot-card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .forgot-card p {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      opacity: 0.92;
+      margin-bottom: 16px;
+    }
+
+    .forgot-step[hidden] {
+      display: none;
+    }
+
+    .forgot-card label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+
+    .forgot-card label:first-child {
+      margin-top: 0;
+    }
+
+    .forgot-card input[type="email"],
+    .forgot-card input[type="password"] {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 2px solid #000000;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #111111;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .forgot-card input:focus-visible,
+    .forgot-card button:focus-visible {
+      outline: 3px solid #f2b705;
+      outline-offset: 2px;
+    }
+
+    .forgot-confirmed-email {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #ffe08a;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+
+    .forgot-msg {
+      min-height: 1.2em;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #ffd6d6;
+    }
+
+    .forgot-msg.ok {
+      color: #c8f7c5;
+    }
+
+    .forgot-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .forgot-cancel,
+    .forgot-submit {
+      height: 38px;
+      padding: 0 16px;
+      border: 2px solid #000000;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .forgot-cancel {
+      background: #ffffff;
+      color: #111111;
+    }
+
+    .forgot-submit {
+      background: #f2b705;
+      color: #111111;
+    }
+
+    .forgot-submit:disabled,
+    .forgot-cancel:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 <body>
 
@@ -55,7 +197,7 @@
           </button>
         </div>
 
-        <a href="#" class="forgot">Forgot Password</a>
+        <a href="#" class="forgot" id="openForgotModal">Forgot Password</a>
         <p class="form-msg" id="loginMsg" role="alert"></p>
         <button type="submit" class="btn-login" id="loginButton">LOGIN</button>
       </form>
@@ -64,6 +206,69 @@
       <p class="signup">Don't have an account? <a href="coordinator_signup.html" id="signupLink">SIGN UP</a></p>
     </section>
   </main>
+
+  <!-- 2-Step Forgot Password Pop-up -->
+  <div class="forgot-backdrop" id="forgotBackdrop" hidden aria-hidden="true">
+    <div class="forgot-card" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
+      <button type="button" class="forgot-close" id="closeForgotModal" aria-label="Close modal">&times;</button>
+      <h2 id="forgotTitle">Reset Password</h2>
+
+      <!-- Step 1: Confirm Connected Gmail -->
+      <form id="forgotStep1Form" class="forgot-step" novalidate>
+        <p>Enter the Gmail address connected to your OJT Coordinator account and click Confirm.</p>
+
+        <label for="coordinatorGmail">Connected Gmail</label>
+        <input
+          type="email"
+          id="coordinatorGmail"
+          name="email"
+          placeholder="coordinator@gmail.com"
+          autocomplete="email"
+          required
+        >
+
+        <p class="forgot-msg" id="forgotStep1Msg" role="status" aria-live="polite"></p>
+
+        <div class="forgot-actions">
+          <button type="button" class="forgot-cancel" id="cancelForgotModal">Cancel</button>
+          <button type="submit" class="forgot-submit" id="confirmGmailBtn">Confirm</button>
+        </div>
+      </form>
+
+      <!-- Step 2: Enter New Password -->
+      <form id="forgotStep2Form" class="forgot-step" hidden novalidate>
+        <p class="forgot-confirmed-email" id="confirmedEmailLabel"></p>
+        <p>Enter your new password (at least 8 characters) to update your account.</p>
+
+        <label for="newCoordinatorPassword">New Password</label>
+        <input
+          type="password"
+          id="newCoordinatorPassword"
+          name="newPassword"
+          placeholder="Enter new password"
+          autocomplete="new-password"
+          required
+        >
+
+        <label for="confirmCoordinatorPassword">Confirm New Password</label>
+        <input
+          type="password"
+          id="confirmCoordinatorPassword"
+          name="confirmPassword"
+          placeholder="Confirm new password"
+          autocomplete="new-password"
+          required
+        >
+
+        <p class="forgot-msg" id="forgotStep2Msg" role="status" aria-live="polite"></p>
+
+        <div class="forgot-actions">
+          <button type="button" class="forgot-cancel" id="backToStep1Btn">Back</button>
+          <button type="submit" class="forgot-submit" id="saveNewPasswordBtn">Save Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="js/auth.js"></script>
 
@@ -155,6 +360,195 @@
       setTimeout(function() {
         window.location.href = url;
       }, 1200);
+    });
+
+    // 2-Step Forgot Password Pop-up Logic
+    const openForgotModal = document.getElementById('openForgotModal');
+    const forgotBackdrop = document.getElementById('forgotBackdrop');
+    const closeForgotModal = document.getElementById('closeForgotModal');
+    const cancelForgotModal = document.getElementById('cancelForgotModal');
+    const forgotStep1Form = document.getElementById('forgotStep1Form');
+    const forgotStep2Form = document.getElementById('forgotStep2Form');
+    const coordinatorGmail = document.getElementById('coordinatorGmail');
+    const confirmGmailBtn = document.getElementById('confirmGmailBtn');
+    const forgotStep1Msg = document.getElementById('forgotStep1Msg');
+    const confirmedEmailLabel = document.getElementById('confirmedEmailLabel');
+    const newCoordinatorPassword = document.getElementById('newCoordinatorPassword');
+    const confirmCoordinatorPassword = document.getElementById('confirmCoordinatorPassword');
+    const backToStep1Btn = document.getElementById('backToStep1Btn');
+    const saveNewPasswordBtn = document.getElementById('saveNewPasswordBtn');
+    const forgotStep2Msg = document.getElementById('forgotStep2Msg');
+
+    let verifiedEmail = '';
+    let verifiedResetToken = '';
+
+    function setStep1Message(text, isOk = false) {
+      forgotStep1Msg.textContent = text;
+      forgotStep1Msg.classList.toggle('ok', isOk);
+    }
+
+    function setStep2Message(text, isOk = false) {
+      forgotStep2Msg.textContent = text;
+      forgotStep2Msg.classList.toggle('ok', isOk);
+    }
+
+    function showStep(stepNumber) {
+      const isStep1 = stepNumber === 1;
+      forgotStep1Form.hidden = !isStep1;
+      forgotStep2Form.hidden = isStep1;
+    }
+
+    function openForgot() {
+      verifiedEmail = '';
+      verifiedResetToken = '';
+      forgotStep1Form.reset();
+      forgotStep2Form.reset();
+      setStep1Message('');
+      setStep2Message('');
+      showStep(1);
+      forgotBackdrop.hidden = false;
+      forgotBackdrop.setAttribute('aria-hidden', 'false');
+      setTimeout(() => coordinatorGmail.focus(), 10);
+    }
+
+    function closeForgot() {
+      forgotBackdrop.hidden = true;
+      forgotBackdrop.setAttribute('aria-hidden', 'true');
+      openForgotModal.focus();
+    }
+
+    openForgotModal.addEventListener('click', function(e) {
+      e.preventDefault();
+      openForgot();
+    });
+
+    closeForgotModal.addEventListener('click', closeForgot);
+    cancelForgotModal.addEventListener('click', closeForgot);
+    backToStep1Btn.addEventListener('click', function() {
+      setStep2Message('');
+      showStep(1);
+      setTimeout(() => coordinatorGmail.focus(), 10);
+    });
+
+    forgotBackdrop.addEventListener('click', function(e) {
+      if (e.target === forgotBackdrop) closeForgot();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && !forgotBackdrop.hidden) closeForgot();
+    });
+
+    forgotStep1Form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const email = coordinatorGmail.value.trim().toLowerCase();
+
+      if (!email) {
+        setStep1Message('Please enter your connected Gmail address.');
+        coordinatorGmail.focus();
+        return;
+      }
+
+      if (!/^[a-z0-9._%+-]+@gmail\.com$/i.test(email)) {
+        setStep1Message('Please enter a valid @gmail.com address.');
+        coordinatorGmail.focus();
+        return;
+      }
+
+      confirmGmailBtn.disabled = true;
+      confirmGmailBtn.textContent = 'CONFIRMING...';
+      setStep1Message('');
+
+      try {
+        const res = await fetch(`${API_URL}/api/coordinator/forgot-password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.success || !data.resetToken) {
+          setStep1Message(data.message || 'Unable to confirm Gmail address.');
+          return;
+        }
+
+        verifiedEmail = data.email || email;
+        verifiedResetToken = data.resetToken;
+        confirmedEmailLabel.textContent = `Confirmed Gmail: ${verifiedEmail}`;
+        forgotStep2Form.reset();
+        setStep2Message('');
+        showStep(2);
+        setTimeout(() => newCoordinatorPassword.focus(), 10);
+      } catch (err) {
+        console.error('Coordinator confirm Gmail error:', err);
+        setStep1Message('Cannot connect to the server. Please try again later.');
+      } finally {
+        confirmGmailBtn.disabled = false;
+        confirmGmailBtn.textContent = 'Confirm';
+      }
+    });
+
+    forgotStep2Form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const newPassword = newCoordinatorPassword.value;
+      const confirmPassword = confirmCoordinatorPassword.value;
+
+      if (!newPassword || newPassword.length < 8) {
+        setStep2Message('New password must contain at least 8 characters.');
+        newCoordinatorPassword.focus();
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        setStep2Message('Passwords do not match.');
+        confirmCoordinatorPassword.focus();
+        return;
+      }
+
+      saveNewPasswordBtn.disabled = true;
+      backToStep1Btn.disabled = true;
+      saveNewPasswordBtn.textContent = 'SAVING...';
+      setStep2Message('');
+
+      try {
+        const res = await fetch(`${API_URL}/api/coordinator/reset-password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            email: verifiedEmail,
+            resetToken: verifiedResetToken,
+            newPassword
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.success) {
+          setStep2Message(data.message || 'Unable to reset password.');
+          return;
+        }
+
+        setStep2Message(
+          data.message || 'Password updated successfully. A confirmation email has been sent to your Gmail.',
+          true
+        );
+        forgotStep2Form.reset();
+
+        setTimeout(() => {
+          closeForgot();
+        }, 1800);
+      } catch (err) {
+        console.error('Coordinator reset password error:', err);
+        setStep2Message('Cannot connect to the server. Please try again later.');
+      } finally {
+        saveNewPasswordBtn.disabled = false;
+        backToStep1Btn.disabled = false;
+        saveNewPasswordBtn.textContent = 'Save Password';
+      }
     });
   </script>
 
