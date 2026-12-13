@@ -591,6 +591,79 @@ app.post('/api/coordinator/login', async (req, res) => {
     }
 });
 
+// STUDENT LOGIN
+app.post('/api/student/login', async (req, res) => {
+    try {
+        const username = String(req.body.username || '').trim();
+        const password = String(req.body.password || '');
+
+        if (!username || !password) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please enter your Student ID and password.'
+            });
+        }
+
+        const student = await Student.findOne({
+            $or: [
+                { studentId: username },
+                { username: username }
+            ]
+        });
+
+        if (!student || !student.password) {
+            return res.status(401).json({
+                success: false,
+                message: 'Student ID or password is incorrect.'
+            });
+        }
+
+        const passwordMatch = await bcrypt.compare(password, student.password);
+
+        if (!passwordMatch) {
+            return res.status(401).json({
+                success: false,
+                message: 'Student ID or password is incorrect.'
+            });
+        }
+
+        const token = createToken({
+            id: student._id,
+            studentId: student.studentId || student.username,
+            username: student.username,
+            course: student.course,
+            role: 'student'
+        });
+
+        const fullName = student.name || [student.firstName, student.lastName].filter(Boolean).join(' ');
+
+        res.json({
+            success: true,
+            message: 'Student login successful.',
+            token,
+            student: {
+                id: student._id,
+                studentId: student.studentId || student.username,
+                username: student.username,
+                name: fullName,
+                course: student.course || '',
+                section: student.section || '',
+                yearLevel: student.yearLevel || student.yearlevel || '',
+                email: student.email || '',
+                contact: student.contact || '',
+                address: student.address || '',
+                photo: student.photo || ''
+            }
+        });
+    } catch (error) {
+        console.error('STUDENT LOGIN ERROR:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Unable to log in.'
+        });
+    }
+});
+
 // COORDINATOR FORGOT PASSWORD (STEP 1: CONFIRM CONNECTED GMAIL IN POP-UP)
 app.post('/api/coordinator/forgot-password', async (req, res) => {
     try {

@@ -359,7 +359,12 @@ body.no-nav #siteNav { display: none; }
 
   $('logoutBtn').addEventListener('click', () => {
     toggleDropup(false);
-    if (confirm('Do you want to log out?')) logout();
+    if (typeof logout === 'function') {
+      logout();
+    } else {
+      sessionStorage.removeItem('ojt_session');
+      window.location.href = role + '_login.html';
+    }
   });
 
   function readPhoto(file) {

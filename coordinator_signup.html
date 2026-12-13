@@ -12,6 +12,55 @@
       href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <style>
+      .course-combobox {
+        position: relative;
+      }
+
+      .course-dropdown {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        max-height: 220px;
+        overflow-y: auto;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+        z-index: 50;
+      }
+
+      .course-dropdown[hidden] {
+        display: none;
+      }
+
+      .course-option {
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: none;
+        padding: 9px 12px;
+        font-family: inherit;
+        font-size: 0.88rem;
+        color: #1e293b;
+        cursor: pointer;
+        display: block;
+      }
+
+      .course-option:hover,
+      .course-option.active {
+        background: #fef2f2;
+        color: #800000;
+        font-weight: 600;
+      }
+
+      .course-empty {
+        padding: 10px 12px;
+        font-size: 0.84rem;
+        color: #64748b;
+      }
+    </style>
   </head>
   <body>
     <main class="signup-container">
@@ -53,9 +102,22 @@
 
               <div class="form-group">
                 <label for="course">Course</label>
-                <select id="course" required>
-                  <option value="">Loading courses...</option>
-                </select>
+                <div class="course-combobox">
+                  <input
+                    type="text"
+                    id="course"
+                    placeholder="Type or click to select course..."
+                    autocomplete="off"
+                    required
+                  />
+                  <div
+                    id="courseDropdown"
+                    class="course-dropdown"
+                    role="listbox"
+                    aria-label="Available courses"
+                    hidden
+                  ></div>
+                </div>
               </div>
             </div>
 
@@ -131,12 +193,13 @@
       </div>
     </div>
 
+    <script src="js/auth.js"></script>
     <script>
       const API = (window.OJT_API_BASE || "https://ojtsystem-backend.vercel.app") + "/api";
 
       const signupForm = document.getElementById("signupForm");
-      const courseSelect = document.getElementById("course");
-      const courseCodeList = document.getElementById("courseCodeList");
+      const courseInput = document.getElementById("course");
+      const courseDropdown = document.getElementById("courseDropdown");
       const signupMessage = document.getElementById("signupMessage");
       const signupButton = document.getElementById("signupButton");
 
@@ -144,60 +207,150 @@
       const successCourseCode = document.getElementById("successCourseCode");
       const proceedLogin = document.getElementById("proceedLogin");
 
+      let availableCourses = [];
+      let selectedCourseRaw = "";
+      let activeIndex = -1;
+
       function formatCourseName(course) {
-        return course
+        return String(course || "")
           .toLowerCase()
           .replace(/\b\w/g, (letter) => letter.toUpperCase())
           .replace(/\bBs\b/g, "BS");
       }
 
-      function displayCourseCodes(courses) {
-        if (!courseCodeList) return;
-        courseCodeList.innerHTML = "";
+      function normalizeMatch(value) {
+        return String(value || "").trim().toUpperCase().replace(/\s+/g, " ");
+      }
 
-        if (!courses || courses.length === 0) {
-          courseCodeList.innerHTML = "<p>No course codes available.</p>";
+      function getFilteredCourses(query = "") {
+        const q = normalizeMatch(query);
+        if (!q) return availableCourses;
+        return availableCourses.filter((item) => {
+          const raw = normalizeMatch(item.course);
+          const label = normalizeMatch(formatCourseName(item.course));
+          return raw.includes(q) || label.includes(q);
+        });
+      }
+
+      function syncSelectedCourseFromInput() {
+        const typed = normalizeMatch(courseInput.value);
+        if (!typed) {
+          selectedCourseRaw = "";
+          return;
+        }
+        const exact = availableCourses.find((item) => {
+          return (
+            normalizeMatch(item.course) === typed ||
+            normalizeMatch(formatCourseName(item.course)) === typed
+          );
+        });
+        selectedCourseRaw = exact ? exact.course : "";
+      }
+
+      function renderCourseDropdown() {
+        if (courseInput.disabled) {
+          courseDropdown.hidden = true;
           return;
         }
 
-        const heading = document.createElement("p");
-        heading.className = "course-code-heading";
-        heading.textContent = "Registered Course Codes";
-        courseCodeList.appendChild(heading);
+        const matches = getFilteredCourses(courseInput.value);
+        courseDropdown.innerHTML = "";
+        activeIndex = -1;
 
-        courses.forEach((item) => {
-          const row = document.createElement("div");
-          row.className = "course-code-item";
+        if (!matches.length) {
+          const empty = document.createElement("div");
+          empty.className = "course-empty";
+          empty.textContent = "No matching available course.";
+          courseDropdown.appendChild(empty);
+          courseDropdown.hidden = false;
+          return;
+        }
 
-          const courseName = document.createElement("span");
-          courseName.textContent = formatCourseName(item.course);
+        matches.forEach((item, index) => {
+          const optionBtn = document.createElement("button");
+          optionBtn.type = "button";
+          optionBtn.className = "course-option";
+          optionBtn.setAttribute("role", "option");
+          optionBtn.dataset.index = String(index);
+          optionBtn.textContent = formatCourseName(item.course);
 
-          const code = document.createElement("strong");
-          code.textContent = item.code || "No code";
+          optionBtn.addEventListener("mousedown", function (e) {
+            e.preventDefault();
+            selectCourseItem(item);
+          });
 
-          const status = document.createElement("small");
-          status.textContent = item.assigned ? "Already assigned" : "Available";
-
-          status.className = item.assigned
-            ? "course-status assigned"
-            : "course-status available";
-
-          const details = document.createElement("div");
-          details.className = "course-code-details";
-
-          details.appendChild(courseName);
-          details.appendChild(code);
-
-          row.appendChild(details);
-          row.appendChild(status);
-
-          courseCodeList.appendChild(row);
+          courseDropdown.appendChild(optionBtn);
         });
+
+        courseDropdown.hidden = false;
       }
+
+      function setActiveOption(newIndex) {
+        const buttons = courseDropdown.querySelectorAll(".course-option");
+        if (!buttons.length) return;
+        buttons.forEach((btn) => btn.classList.remove("active"));
+        if (newIndex < 0) {
+          activeIndex = -1;
+          return;
+        }
+        activeIndex = Math.min(Math.max(newIndex, 0), buttons.length - 1);
+        buttons[activeIndex].classList.add("active");
+        buttons[activeIndex].scrollIntoView({ block: "nearest" });
+      }
+
+      function selectCourseItem(item) {
+        selectedCourseRaw = item.course;
+        courseInput.value = formatCourseName(item.course);
+        courseDropdown.hidden = true;
+        activeIndex = -1;
+      }
+
+      courseInput.addEventListener("focus", function () {
+        renderCourseDropdown();
+      });
+
+      courseInput.addEventListener("input", function () {
+        syncSelectedCourseFromInput();
+        renderCourseDropdown();
+      });
+
+      courseInput.addEventListener("keydown", function (e) {
+        const buttons = courseDropdown.querySelectorAll(".course-option");
+        if (courseDropdown.hidden && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+          renderCourseDropdown();
+          return;
+        }
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setActiveOption(activeIndex + 1);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          setActiveOption(activeIndex - 1);
+        } else if (e.key === "Enter" && !courseDropdown.hidden && activeIndex >= 0 && buttons[activeIndex]) {
+          e.preventDefault();
+          const matches = getFilteredCourses(courseInput.value);
+          if (matches[activeIndex]) {
+            selectCourseItem(matches[activeIndex]);
+          }
+        } else if (e.key === "Escape") {
+          courseDropdown.hidden = true;
+        }
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".course-combobox")) {
+          courseDropdown.hidden = true;
+        }
+      });
 
       async function loadCourses() {
         try {
           signupButton.disabled = true;
+          courseInput.disabled = true;
+          courseInput.value = "";
+          courseInput.placeholder = "Loading courses...";
+          selectedCourseRaw = "";
+          courseDropdown.hidden = true;
 
           const response = await fetch(`${API}/coordinator/courses`);
           const data = await response.json();
@@ -206,40 +359,24 @@
             throw new Error(data.message || "Unable to load courses.");
           }
 
-          const availableCourses = data.courses.filter(
-            (item) => !item.assigned,
-          );
-
-          courseSelect.innerHTML = "";
+          availableCourses = (data.courses || []).filter((item) => !item.assigned);
 
           if (availableCourses.length === 0) {
-            courseSelect.innerHTML =
-              '<option value="">All courses already have coordinators</option>';
-
+            courseInput.placeholder = "All courses already have coordinators";
+            courseInput.disabled = true;
             signupButton.disabled = true;
             signupButton.textContent = "No Available Courses";
             return;
           }
 
-          courseSelect.innerHTML =
-            '<option value="">Select your course</option>';
-
-          availableCourses.forEach((item) => {
-            const option = document.createElement("option");
-            option.value = item.course;
-            option.textContent = formatCourseName(item.course);
-            courseSelect.appendChild(option);
-          });
-
+          courseInput.disabled = false;
+          courseInput.placeholder = "Type or click to select course...";
           signupButton.disabled = false;
           signupButton.textContent = "Create Account";
         } catch (error) {
-          courseSelect.innerHTML =
-            '<option value="">Unable to load courses</option>';
-
-          signupMessage.textContent =
-            "Cannot connect to the server. Please try again.";
-
+          courseInput.disabled = true;
+          courseInput.placeholder = "Unable to load courses";
+          signupMessage.textContent = "Cannot connect to the server. Please try again.";
           signupMessage.className = "signup-message error";
           signupButton.disabled = true;
         }
@@ -267,18 +404,23 @@
         signupMessage.textContent = "";
         signupMessage.className = "signup-message";
 
+        syncSelectedCourseFromInput();
+
         const formData = {
           name: document.getElementById("fullname").value.trim(),
           email: document.getElementById("email").value.trim(),
           contact: document.getElementById("contact").value.trim(),
-          course: courseSelect.value,
+          course: selectedCourseRaw,
           username: document.getElementById("username").value.trim(),
           password: document.getElementById("password").value,
         };
 
         if (!formData.course) {
-          signupMessage.textContent = "Please select an available course.";
+          signupMessage.textContent =
+            "Please type or select a valid available course from the list.";
           signupMessage.classList.add("error");
+          courseInput.focus();
+          renderCourseDropdown();
           return;
         }
 
@@ -311,6 +453,7 @@
           successPopup.classList.add("active");
 
           signupForm.reset();
+          selectedCourseRaw = "";
         } catch (error) {
           signupMessage.textContent = error.message;
           signupMessage.classList.add("error");

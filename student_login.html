@@ -31,7 +31,7 @@
       <section class="login-form">
         <h2>OJT Student<br />SIGN IN</h2>
 
-        <form action="#" method="post">
+        <form id="studentLoginForm">
           <div class="field">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="7" r="5" />
@@ -85,7 +85,7 @@
       const STUDENT_API_BASE =
         window.OJT_API_BASE || "https://ojtsystem-backend.vercel.app";
 
-      document.querySelector("form").addEventListener("submit", async (e) => {
+      document.getElementById("studentLoginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
 
         const form = e.target;
@@ -111,7 +111,7 @@
             },
           );
 
-          const data = await response.json();
+          const data = await response.json().catch(() => ({}));
 
           if (!response.ok || !data.success) {
             msg.textContent =
